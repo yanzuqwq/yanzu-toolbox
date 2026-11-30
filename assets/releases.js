@@ -14,26 +14,26 @@
 window.RELEASES = {
   name: "彦祖工具箱",
 
-  /* 最新版本信息（1.4.2 正式版 · 2026-11-02 构建 · 站内 exe 直链） */
-  latest: "1.4.2",
-  date: "2026-11-02",
-  size: "29.0 MB",
+  /* 最新版本信息（1.4.2.1 正式版 · 2026-11-30 构建 · 站内 exe 直链） */
+  latest: "1.4.2.1",
+  date: "2026-11-30",
+  size: "29.2 MB",
   platform: "Windows 10 / 11 · x64",
-  sha256: "CD6D75F2633BA1C4765403CD649C59068E57FA25E25BAC10E7A13E3DF4565A85",
+  sha256: "F4E8E53E74628FC87128BA81E57DAF3A358CAAD5F5B7FF8861D0ACF6406E8676",
 
   /* 下载渠道：primary 为主按钮 */
   downloads: [
     {
       label: "彦祖工具箱.exe",
       sub: "下载即用，无需安装",
-      file: "1.4.2 · 29.0 MB",
-      url: "download/yanzu-toolbox-1.4.2.exe",
+      file: "1.4.2.1 · 29.2 MB",
+      url: "download/yanzu-toolbox-1.4.2.1.exe",
       primary: true
     },
     {
       label: "夸克网盘",
       sub: "备用下载 · 提取码 tJ86",
-      file: "1.4.2 · 提取码 tJ86",
+      file: "1.4.2.1 · 提取码 tJ86",
       url: "https://pan.quark.cn/s/807f262f21e9?pwd=tJ86",
       primary: false
     }
@@ -42,9 +42,20 @@ window.RELEASES = {
   /* 更新日志（按项目 git 历史整理）：新的版本放最上面，一条一句话就够 */
   history: [
     {
+      version: "1.4.2.1",
+      date: "2026-11-30",
+      tag: "最新",
+      notes: [
+        "游戏视觉新增 NVIDIA 驱动级「数字亮丽」调节，色彩一次作用于全部活动显示器，20 秒预览、退出自动还原，休眠或驱动重连后自动重测",
+        "启动项管理：Esc 清空搜索、无匹配一键清筛选、批量启停两步确认，同名系统项不再互相覆盖",
+        "杂项补齐 Hyper-V、Defender、HAGS 能力探测，Defender 转后台执行并显示实时防护实测状态",
+        "电源核心活跃上限语义更明确，睡眠 / 休眠 / 硬盘超时换算正确，导入 .pow 方案纳入改动台账",
+        "调度与改动台账加固：进程世代校验、规则表损坏转只读，台账新增「仅看未还原」筛选与清空确认"
+      ]
+    },
+    {
       version: "1.4.2",
       date: "2026-11-02",
-      tag: "最新",
       notes: [
         "新增分辨率切换页：4:3 / 16:9 分别填宽高与刷新率，独立监视器可禁用，支持 NVIDIA 自定义模式，15 秒不确认自动回退",
         "网络设置升级：IPv4 可分项修改，IP、子网掩码、默认网关各自勾选，只改要改的；支持 MAC 修改与同网段候选 IP",
