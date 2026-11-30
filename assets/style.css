@@ -517,6 +517,17 @@ section[id] { scroll-margin-top: 64px; }
 .dl-row-arrow { font-size: 17px; flex-shrink: 0; transition: transform 0.3s var(--ease); }
 .dl-row:hover .dl-row-arrow { transform: translateX(4px); }
 
+/* 带说明的下载行：说明文字另起一行，不挤压上面的内容 */
+.dl-row.has-note { flex-wrap: wrap; }
+.dl-row-note {
+  flex-basis: 100%;
+  margin: 10px 0 0 36px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+.dl-row.primary .dl-row-note { color: color-mix(in srgb, var(--accent-ink) 72%, transparent); }
+
 /* 版本号的呼吸感：面板悬停时 LATEST RELEASE 字距缓缓展开 */
 .dl-version-big::after {
   transition: letter-spacing 0.6s var(--ease);

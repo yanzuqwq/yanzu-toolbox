@@ -100,6 +100,14 @@
       a.appendChild(sub);
       a.appendChild(arrow);
 
+      if (d.note) {
+        a.className += " has-note";
+        var note = document.createElement("span");
+        note.className = "dl-row-note";
+        note.textContent = d.note;
+        a.appendChild(note);
+      }
+
       if (!d.url || d.url === "#") {
         a.addEventListener("click", function (e) {
           e.preventDefault();

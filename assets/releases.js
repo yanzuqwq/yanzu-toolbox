@@ -24,17 +24,18 @@ window.RELEASES = {
   /* 下载渠道：primary 为主按钮 */
   downloads: [
     {
+      label: "夸克网盘",
+      sub: "推荐 · 提取码 tJ86",
+      file: "1.4.2.1 · 提取码 tJ86",
+      url: "https://pan.quark.cn/s/807f262f21e9?pwd=tJ86",
+      primary: true
+    },
+    {
       label: "彦祖工具箱.exe",
       sub: "下载即用，无需安装",
       file: "1.4.2.1 · 29.2 MB",
       url: "download/yanzu-toolbox-1.4.2.1.exe",
-      primary: true
-    },
-    {
-      label: "夸克网盘",
-      sub: "备用下载 · 提取码 tJ86",
-      file: "1.4.2.1 · 提取码 tJ86",
-      url: "https://pan.quark.cn/s/807f262f21e9?pwd=tJ86",
+      note: "作者没米米开好服务器，下载太慢了，夸克网盘会好很多",
       primary: false
     }
   ],
