@@ -219,19 +219,23 @@
     var maxY = opts.maxY, maxX = opts.maxX, liftMax = opts.lift;
     var damp = opts.damp || 0.075;
     var perspective = opts.perspective || 0;   // 0 = 依赖父级 perspective
-    var rx = 0, ry = 0, lift = 0;
-    var tx = 0, ty = 0, tLift = 0;
+    var scaleMax = opts.scale || 0;            // 悬停时轻微放大，强化“浮起”感
+    var rx = 0, ry = 0, lift = 0, sc = 1;
+    var tx = 0, ty = 0, tLift = 0, tScale = 1;
     var raf = null;
 
     function frame() {
       rx += (tx - rx) * damp;
       ry += (ty - ry) * damp;
       lift += (tLift - lift) * damp;
+      sc += (tScale - sc) * damp;
       el.style.transform =
         (perspective ? "perspective(" + perspective + "px) " : "") +
         "rotateY(" + rx.toFixed(3) + "deg) rotateX(" + ry.toFixed(3) +
-        "deg) translateY(" + lift.toFixed(2) + "px)";
-      if (Math.abs(tx - rx) > 0.01 || Math.abs(ty - ry) > 0.01 || Math.abs(tLift - lift) > 0.01) {
+        "deg) translateY(" + lift.toFixed(2) + "px)" +
+        (scaleMax ? " scale(" + sc.toFixed(4) + ")" : "");
+      if (Math.abs(tx - rx) > 0.01 || Math.abs(ty - ry) > 0.01 ||
+          Math.abs(tLift - lift) > 0.01 || Math.abs(tScale - sc) > 0.0005) {
         raf = requestAnimationFrame(frame);
       } else {
         raf = null;
@@ -247,10 +251,11 @@
       tx = px * maxY;
       ty = -py * maxX;
       tLift = liftMax;
+      tScale = 1 + scaleMax;
       kick();
     });
     el.addEventListener("pointerleave", function () {
-      tx = 0; ty = 0; tLift = 0;
+      tx = 0; ty = 0; tLift = 0; tScale = 1;
       kick();
     });
   }
@@ -264,7 +269,7 @@
   /* 功能卡片：小幅、跟手 */
   function bindCardTilt() {
     document.querySelectorAll(".feature").forEach(function (card) {
-      makeTilt(card, { maxY: 6, maxX: 5, lift: -5, damp: 0.14, perspective: 700 });
+      makeTilt(card, { maxY: 9, maxX: 7, lift: -8, scale: 0.012, damp: 0.13, perspective: 800 });
     });
   }
 
