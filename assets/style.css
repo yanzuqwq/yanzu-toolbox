@@ -753,7 +753,14 @@ section[id] { scroll-margin-top: 64px; }
   .mock-sidebar { width: 92px; padding: 6px 6px 8px; }
   .mock-nav { font-size: 9.5px; padding: 6px 8px; }
   .mock-side-note { font-size: 8px; }
-  .mock-body { height: 376px; }
+  .mock-body { height: 432px; }
+  .mock-page-head { padding: 10px 12px 10px; }
+  .mock-page-head h4 { font-size: 13.5px; }
+  /* 小屏说明文字换行两行，不再被省略号截断 */
+  .mock-page-head p {
+    font-size: 9.5px; line-height: 1.5; white-space: normal;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
   .mock-page { padding: 10px 12px; }
   .mock-page.sched { grid-template-columns: 1fr; gap: 8px; }
   .mock-rail { flex-direction: row; align-self: stretch; }
@@ -763,6 +770,13 @@ section[id] { scroll-margin-top: 64px; }
   .mock-band:last-child { display: none; }
   .mock-tile b { font-size: 8.5px; }
   .mock-btns .mbtn { padding: 5px 10px; font-size: 9px; }
+  .mock-foot { padding: 9px 12px; gap: 6px; justify-content: flex-end; }
+  .mock-status-text { font-size: 9px; }
+  @media (max-width: 480px) {
+    /* 超窄屏：状态文字放不下就只留按钮，避免半截省略号 */
+    .mock-status-text { display: none; }
+  }
+  .mock-tile { padding: 7px 8px; }
 
   .feature-grid, .craft-row { grid-template-columns: 1fr; }
   .craft-item { border-left: none; border-top: 1px solid var(--border); }
@@ -775,6 +789,10 @@ section[id] { scroll-margin-top: 64px; }
   .dl-row-sub { width: 100%; margin: 4px 0 0 36px; }
   .dl-row-arrow { display: none; }
   .dl-facts .sha-val { max-width: 130px; }
+  /* 小屏：标签保持一行，值放不下时整体换到第二行右对齐 */
+  .dl-facts li { font-size: 9.5px; gap: 8px; flex-wrap: wrap; padding: 10px 0; }
+  .dl-facts li > :first-child { white-space: nowrap; }
+  .dl-facts b { flex: 1 1 auto; min-width: 0; }
 
   .log-row { grid-template-columns: 1fr; gap: 8px; }
   .mock-window { transform: none; animation: none; }
@@ -787,6 +805,10 @@ section[id] { scroll-margin-top: 64px; }
 .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .mock-tile .tile-ic { background: transparent; padding: 0; }
 .mock-tile .tile-ic svg { width: 19px; height: 19px; display: block; }
+.mock-tile .tile-ic .tile-img {
+  width: 19px; height: 19px; border-radius: 4px;
+  display: block; object-fit: cover;
+}
 .log-lang {
   width: 33px; height: 27px; border-radius: 7px;
   display: inline-flex; align-items: center; justify-content: center;
