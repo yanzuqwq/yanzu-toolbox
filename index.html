@@ -66,13 +66,13 @@
       </div>
     </div>
 
-    <!-- 软件界面模型（纯 CSS 还原 2.0 原生窗口：显卡改名页） -->
+    <!-- 软件界面模型（纯 CSS 还原 2.0 原生窗口：调度中心） -->
     <div class="mock-wrap reveal" aria-hidden="true">
       <div class="mock-window">
         <div class="mock-titlebar">
-          <img class="mock-logo" src="assets/arcs-icon.webp" alt="" width="15" height="15" decoding="async">
+          <img class="mock-logo" src="assets/arcs-icon.webp" alt="" width="16" height="16" decoding="async">
           <span class="mock-title">彦祖工具箱</span>
-          <span class="mock-status">就绪 · 管理员权限</span>
+          <span class="mock-status">正在调度 · 3 个分组</span>
           <span class="mock-winbtns">
             <i><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1"/></svg></i>
             <b></b>
@@ -83,10 +83,10 @@
         </div>
         <div class="mock-body">
           <div class="mock-sidebar">
-            <span class="mock-nav active">显卡改名</span>
+            <span class="mock-nav">显卡改名</span>
             <span class="mock-nav">游戏视觉</span>
             <span class="mock-nav">显示切换</span>
-            <span class="mock-nav">调度中心</span>
+            <span class="mock-nav active">调度中心</span>
             <span class="mock-nav">启动项</span>
             <span class="mock-nav">电源管理</span>
             <span class="mock-nav">网络加速</span>
@@ -96,43 +96,63 @@
           </div>
           <div class="mock-work">
             <div class="mock-page-head">
-              <h4>显卡改名</h4>
-              <p>把显卡在任务管理器和游戏里显示的名字换成别的型号，只改显示名。</p>
+              <h4>调度中心</h4>
+              <p>把程序按分组绑到指定核心与优先级，停止调度即交还系统。</p>
             </div>
-            <div class="mock-page">
-              <div class="mock-card">
-                <span class="mock-sec">检测到的显卡</span>
-                <div class="mock-row on">
-                  <b>NVIDIA GeForce RTX 4070 Ti</b>
-                  <em>NVIDIA · PCI\VEN_10DE</em>
-                </div>
-                <div class="mock-row">
-                  <b>AMD Radeon RX 7800 XT</b>
-                  <em>AMD · PCI\VEN_1002</em>
-                </div>
-                <div class="mock-row">
-                  <b>Intel Arc A770 Graphics</b>
-                  <em>Intel · PCI\VEN_8086</em>
-                </div>
+            <div class="mock-page sched">
+              <div class="mock-rail">
+                <i><svg viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg></i>
+                <i><svg viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></svg></i>
+                <i><svg viewBox="0 0 16 16"><path d="M4.2 5.4h7.6M6.4 5.4V4h3.2v1.4M5.3 5.4l.5 6.6h4.4l.5-6.6"/></svg></i>
               </div>
-              <div class="mock-card">
-                <span class="mock-sec">改成什么名字</span>
-                <div class="mock-input">NVIDIA GeForce RTX 4090</div>
-                <div class="mock-presets">
-                  <span class="mock-pill">RTX 4090</span>
-                  <span class="mock-pill">RTX 3090</span>
-                  <span class="mock-pill">RTX 3060</span>
-                  <span class="mock-pill">RX 7900 XTX</span>
-                  <span class="mock-pill">RX 6800 XT</span>
+              <div class="mock-bands">
+                <div class="mock-band">
+                  <div class="mock-band-head">
+                    <i class="dot" style="--dot:#5b9dff"></i>
+                    <b>竞技游戏</b>
+                    <em>4 个程序 · 物理核 0-7</em>
+                    <span class="mock-policy">分组策略</span>
+                  </div>
+                  <div class="mock-tiles">
+                    <span class="mock-tile"><i>CS</i><b>CS2</b></span>
+                    <span class="mock-tile"><i>VA</i><b>VALORANT</b></span>
+                    <span class="mock-tile"><i>AP</i><b>Apex Legends</b></span>
+                    <span class="mock-plus">+</span>
+                  </div>
                 </div>
-                <span class="mock-hint">预设只是文案模板，可继续手工编辑</span>
+                <div class="mock-band">
+                  <div class="mock-band-head">
+                    <i class="dot" style="--dot:#48c68a"></i>
+                    <b>日常办公</b>
+                    <em>3 个程序 · 能效核优先</em>
+                    <span class="mock-policy">分组策略</span>
+                  </div>
+                  <div class="mock-tiles">
+                    <span class="mock-tile"><i>CH</i><b>Chrome</b></span>
+                    <span class="mock-tile"><i>WX</i><b>微信</b></span>
+                    <span class="mock-plus">+</span>
+                  </div>
+                </div>
+                <div class="mock-band">
+                  <div class="mock-band-head">
+                    <i class="dot" style="--dot:#c084fc"></i>
+                    <b>创作剪辑</b>
+                    <em>2 个程序 · 高优先级</em>
+                    <span class="mock-policy">分组策略</span>
+                  </div>
+                  <div class="mock-tiles">
+                    <span class="mock-tile"><i>PR</i><b>Premiere Pro</b></span>
+                    <span class="mock-tile"><i>DR</i><b>DaVinci</b></span>
+                    <span class="mock-plus">+</span>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="mock-foot">
-              <span class="mock-status-text">原值与键路径已记入台账，可随时还原</span>
+              <span class="mock-status-text">已接管 9 个进程 · 每 3 秒核对一次</span>
               <span class="mock-btns">
-                <span class="mbtn">查看改动记录</span>
-                <span class="mbtn primary">应用改名</span>
+                <span class="mbtn">看改动记录</span>
+                <span class="mbtn primary">应用调度</span>
               </span>
             </div>
           </div>
