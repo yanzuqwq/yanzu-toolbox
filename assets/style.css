@@ -264,7 +264,7 @@ a { color: inherit; }
 }
 .mock-winbtns i.close { background: rgba(255, 99, 99, 0.55); }
 
-.mock-body { display: flex; height: 356px; }
+.mock-body { display: flex; height: 376px; }
 
 .mock-sidebar {
   width: 132px; flex-shrink: 0;
