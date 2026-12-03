@@ -806,7 +806,7 @@ section[id] { scroll-margin-top: 64px; }
 .mock-tile .tile-ic { background: transparent; padding: 0; }
 .mock-tile .tile-ic svg { width: 19px; height: 19px; display: block; }
 .mock-tile .tile-ic .tile-img {
-  width: 19px; height: 19px; border-radius: 4px;
+  width: 20px; height: 20px; border-radius: 4px;
   display: block; object-fit: cover;
 }
 .log-lang {
