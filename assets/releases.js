@@ -14,27 +14,27 @@
 window.RELEASES = {
   name: "彦祖工具箱",
 
-  /* 最新版本信息（2.0.0 正式版 · 2026-12-03 C# 重写构建 · 站内 exe 直链） */
-  latest: "2.0.0",
-  date: "2026-12-03",
-  size: "20.7 MB",
+  /* 最新版本信息（2.0.1 正式版 · 2026-12-04 C# 重写构建 · 站内 exe 直链） */
+  latest: "2.0.1",
+  date: "2026-12-04",
+  size: "20.8 MB",
   platform: "Windows 10 / 11 · x64",
-  sha256: "09DE331073188FCBE14BFB206DEB9A9FBFA0CB2FA4E00866C3C96473918B4A70",
+  sha256: "568B2BE08EC2F9C63301C1FF890AEE0980A3EC1FE52BF62D69386096B33D0673",
 
   /* 下载渠道：primary 为主按钮 */
   downloads: [
     {
       label: "夸克网盘",
       sub: "推荐 · 提取码 tJ86",
-      file: "2.0.0 · 提取码 tJ86",
+      file: "2.0.1 · 提取码 tJ86",
       url: "https://pan.quark.cn/s/807f262f21e9?pwd=tJ86",
       primary: true
     },
     {
-      label: "彦祖工具箱2.0.exe",
+      label: "彦祖工具箱2.0.1.exe",
       sub: "单文件 · 下载即用",
-      file: "2.0.0 · 20.7 MB",
-      url: "download/yanzu-toolbox-2.0.exe",
+      file: "2.0.1 · 20.8 MB",
+      url: "download/yanzu-toolbox-2.0.1.exe",
       note: "作者没米米开好服务器，下载太慢了，夸克网盘会好很多",
       primary: false
     }
@@ -43,9 +43,18 @@ window.RELEASES = {
   /* 更新日志（按项目 git 历史整理）：新的版本放最上面，一条一句话就够 */
   history: [
     {
+      version: "2.0.1",
+      date: "2026-12-04",
+      tag: "最新",
+      notes: [
+        "网络加速的地址栏收成紧凑小格：IPv4、DNS、子网掩码、网关、MAC 逐段填写，粘贴整段地址会自动分格，排列更整齐",
+        "电源管理页重新排版：推荐方案、处理器核心、睡眠与硬盘超时按使用顺序排好，右栏一屏就能看完",
+        "新增「前往高级电源设置」按钮，一键打开系统的高级电源选项对话框，不用再翻控制面板找"
+      ]
+    },
+    {
       version: "2.0.0",
       date: "2026-12-03",
-      tag: "最新",
       notes: [
         "整体重写为 C# / .NET 8 原生应用：启动更快、常驻内存更低，仍然是 20.7 MB 单文件、下载即用",
         "界面换成 Windows 11 原生窗口：系统级飞入飞出、圆角与投影，极光背景配 160px 窄侧边栏，深浅两套独立配色",
