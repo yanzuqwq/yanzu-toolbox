@@ -137,6 +137,15 @@
       sq.textContent = "■";
       ver.appendChild(sq);
       ver.appendChild(document.createTextNode("v" + item.version));
+
+      /* 语言标志：2.x 起是 C# 重写版，之前是 Python 版本 */
+      var lang = document.createElement("span");
+      var isCs = parseInt(item.version, 10) >= 2;
+      lang.className = "log-lang";
+      lang.title = isCs ? "C# / .NET 8 重写版" : "Python 版本";
+      lang.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#ic-' + (isCs ? "cs" : "py") + '"/></svg>';
+      ver.appendChild(lang);
+
       if (item.tag) {
         var tag = document.createElement("span");
         tag.className = "tag";

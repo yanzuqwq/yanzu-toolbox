@@ -192,9 +192,9 @@ a { color: inherit; }
 .hero { padding-top: 64px; border-bottom: 1px solid var(--border); overflow: hidden; }
 
 .hero-inner {
-  max-width: 1340px; margin: 0 auto;
+  max-width: 1400px; margin: 0 auto;
   min-height: calc(100vh - 64px);
-  display: grid; grid-template-columns: 1fr 1.08fr;
+  display: grid; grid-template-columns: 1fr 1.16fr;
   align-items: center; gap: 48px;
   padding: 64px 48px 80px;
 }
@@ -234,7 +234,7 @@ a { color: inherit; }
 .hero-meta i { font-style: normal; opacity: 0.4; }
 
 /* ---------- 软件界面模型（还原 2.0 原生窗口 · 调度中心页） ---------- */
-.mock-wrap { perspective: 1200px; min-width: 0; }
+.mock-wrap { perspective: 1200px; min-width: 0; max-width: 700px; }
 
 .mock-window {
   min-width: 0;
@@ -252,10 +252,10 @@ a { color: inherit; }
   position: relative;
 }
 .mock-logo { width: 16px; height: 16px; border-radius: 4px; display: block; }
-.mock-title { font-size: 11.5px; font-weight: 600; }
+.mock-title { font-size: 12.5px; font-weight: 600; }
 .mock-status {
   position: absolute; left: 50%; transform: translateX(-50%);
-  font-size: 10px; color: var(--text-dim); white-space: nowrap;
+  font-size: 10.5px; color: var(--text-dim); white-space: nowrap;
 }
 .mock-winbtns { margin-left: auto; display: flex; align-items: center; height: 34px; }
 .mock-winbtns i {
@@ -266,22 +266,22 @@ a { color: inherit; }
 .mock-winbtns i.close:hover { background: #c42b1c; color: #fff; }
 .mock-winbtns b { width: 1px; height: 12px; background: var(--border); margin: 0 3px; }
 
-.mock-body { display: flex; height: 414px; background: var(--card); }
+.mock-body { display: flex; height: 452px; background: var(--card); }
 
 .mock-sidebar {
-  width: 126px; flex-shrink: 0;
-  padding: 9px 9px 11px;
+  width: 138px; flex-shrink: 0;
+  padding: 10px 10px 12px;
   display: flex; flex-direction: column; gap: 2px;
 }
 .mock-nav {
-  font-size: 11px; color: var(--text-dim);
-  padding: 8px 10px; border-radius: 7px;
+  font-size: 11.5px; color: var(--text-dim);
+  padding: 9px 11px; border-radius: 7px;
   white-space: nowrap;
 }
 .mock-nav.active { background: var(--accent-soft); color: var(--text); font-weight: 600; }
 .mock-side-note {
   margin-top: auto; padding: 0 2px;
-  font-size: 8.5px; line-height: 1.55; text-align: center;
+  font-size: 9px; line-height: 1.55; text-align: center;
   color: var(--text-dim); opacity: 0.7;
 }
 
@@ -298,17 +298,17 @@ a { color: inherit; }
   border-radius: 10px 0 0 0;
 }
 
-.mock-page-head { padding: 13px 17px 11px; border-bottom: 1px solid var(--border); }
-.mock-page-head h4 { margin: 0 0 3px; font-size: 14.5px; font-weight: 600; }
+.mock-page-head { padding: 14px 18px 12px; border-bottom: 1px solid var(--border); }
+.mock-page-head h4 { margin: 0 0 3px; font-size: 15.5px; font-weight: 600; }
 .mock-page-head p {
-  margin: 0; font-size: 10px; color: var(--text-dim);
+  margin: 0; font-size: 10.5px; color: var(--text-dim);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
-.mock-page { flex: 1; min-height: 0; padding: 13px 15px; display: grid; gap: 10px; }
+.mock-page { flex: 1; min-height: 0; padding: 14px 16px; display: grid; gap: 10px; }
 
 /* 调度中心：左侧工具竖条 + 右侧分组带 */
-.mock-page.sched { grid-template-columns: 30px 1fr; align-content: start; }
+.mock-page.sched { grid-template-columns: 32px 1fr; align-content: start; }
 
 .mock-rail {
   align-self: start;
@@ -317,33 +317,33 @@ a { color: inherit; }
   display: flex; flex-direction: column; gap: 4px;
 }
 .mock-rail i {
-  width: 20px; height: 20px; border-radius: 6px;
+  width: 22px; height: 22px; border-radius: 6px;
   background: var(--card-2); color: var(--text-dim);
   display: flex; align-items: center; justify-content: center;
 }
-.mock-rail i svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.mock-rail i svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.4; fill: none; stroke-linecap: round; }
 .mock-rail i:first-child { background: var(--accent-soft); color: var(--text); }
 
 .mock-bands { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
 
 .mock-band {
   background: var(--card); border: 1px solid var(--border);
-  border-radius: 9px; padding: 10px;
-  display: flex; flex-direction: column; gap: 8px;
+  border-radius: 9px; padding: 11px;
+  display: flex; flex-direction: column; gap: 9px;
 }
 .mock-band-head { display: flex; align-items: center; gap: 6px; }
 .mock-band-head .dot {
   width: 7px; height: 7px; border-radius: 50%;
   background: var(--dot, var(--accent)); flex-shrink: 0;
 }
-.mock-band-head b { font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+.mock-band-head b { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
 .mock-band-head em {
-  font-style: normal; font-size: 8.5px; color: var(--text-dim);
+  font-style: normal; font-size: 9px; color: var(--text-dim);
   margin-left: auto; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
 }
 .mock-policy {
-  font-size: 8px; padding: 3px 7px; border-radius: 5px;
+  font-size: 8.5px; padding: 3px 8px; border-radius: 5px;
   border: 1px solid var(--border);
   color: var(--text-dim); white-space: nowrap;
 }
@@ -351,37 +351,37 @@ a { color: inherit; }
 .mock-tiles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .mock-tile {
   display: flex; align-items: center; gap: 6px;
-  padding: 5px 8px; border-radius: 7px;
+  padding: 6px 9px; border-radius: 7px;
   background: var(--card-2); border: 1px solid var(--border);
 }
-.mock-tile i {
-  width: 17px; height: 17px; border-radius: 5px;
+.mock-tile .tile-ic {
+  width: 19px; height: 19px; border-radius: 5px;
   background: var(--accent-soft); color: var(--text);
   display: flex; align-items: center; justify-content: center;
   font-style: normal; font-size: 7.5px; font-weight: 700;
 }
-.mock-tile b { font-size: 9px; font-weight: 600; white-space: nowrap; }
+.mock-tile b { font-size: 9.5px; font-weight: 600; white-space: nowrap; }
 .mock-plus {
-  width: 23px; height: 23px; border-radius: 6px;
+  width: 25px; height: 25px; border-radius: 6px;
   border: 1px dashed var(--border-strong);
   color: var(--text-dim); font-size: 11px;
   display: flex; align-items: center; justify-content: center;
 }
 
 .mock-foot {
-  margin-top: auto; padding: 11px 15px;
+  margin-top: auto; padding: 12px 16px;
   border-top: 1px solid var(--border);
   display: flex; align-items: center; gap: 8px;
 }
 .mock-status-text {
-  flex: 1; min-width: 0; font-size: 9.5px; color: var(--text-dim);
+  flex: 1; min-width: 0; font-size: 10px; color: var(--text-dim);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .mock-btns { display: flex; gap: 6px; }
 .mbtn {
-  padding: 5px 11px; border-radius: 7px;
+  padding: 6px 12px; border-radius: 7px;
   border: 1px solid var(--border-strong);
-  font-size: 9.5px; color: var(--text-dim); white-space: nowrap;
+  font-size: 10px; color: var(--text-dim); white-space: nowrap;
 }
 .mbtn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 
@@ -625,7 +625,7 @@ section[id] { scroll-margin-top: 64px; }
   transition: background 0.25s;
 }
 .log-row:hover { background: var(--hover); }
-.log-ver { font-weight: 700; font-size: 17px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.log-ver { font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .log-ver .sq { color: var(--accent); font-size: 10px; }
 .log-ver .tag {
   font-family: var(--mono); font-size: 10px; font-weight: 400;
@@ -782,3 +782,15 @@ section[id] { scroll-margin-top: 64px; }
   .footer-inner { padding: 22px; gap: 16px; }
   .footer-row { margin-left: 0; }
 }
+
+/* ---------- 进程磁贴图标与更新日志语言标志 ---------- */
+.icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.mock-tile .tile-ic { background: transparent; padding: 0; }
+.mock-tile .tile-ic svg { width: 19px; height: 19px; display: block; }
+.log-lang {
+  width: 33px; height: 27px; border-radius: 7px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--card-2); border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.log-lang svg { width: 25px; height: 21px; display: block; }
