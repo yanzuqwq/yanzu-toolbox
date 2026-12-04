@@ -421,9 +421,9 @@
   var FastDL = (function () {
     var CONCURRENCY = 16;
     var MIN_CHUNK = 1024 * 1024;
-    var MAX_RETRY = 3;
+    var MAX_RETRY = 5;
     var STALL_MS = 8000;          // 观察窗口
-    var MIN_WINDOW_BYTES = 65536; // 窗口内不到 64KB 即视为卡死，换线路
+    var MIN_WINDOW_BYTES = 16384; // 窗口内不到 16KB 才算真卡死（避免误杀慢速分片）
     var ui = null;
     var job = null;
 
