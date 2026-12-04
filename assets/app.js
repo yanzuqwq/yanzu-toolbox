@@ -114,9 +114,17 @@
           toast("下载链接尚未配置 — 请在 assets/releases.js 中填写真实地址");
         });
       } else if (/^https?:/i.test(d.url)) {
-        // 外链（网盘等）在新标签页打开
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
+        if (d.primary && FastDL.supported()) {
+          // 主通道：浏览器内 16 路分片下载
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            FastDL.start(d.url, d.label || "yanzu-toolbox.exe");
+          });
+        } else {
+          // 外链（网盘等）在新标签页打开
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
       }
       box.appendChild(a);
     });
@@ -408,6 +416,223 @@
     }, { threshold: 0.1 });
     els.forEach(function (el) { io.observe(el); });
   }
+
+  /* ---------- 浏览器内分片下载（16 路 Range + 直接写盘） ---------- */
+  var FastDL = (function () {
+    var CONCURRENCY = 16;
+    var MIN_CHUNK = 1024 * 1024;
+    var MAX_RETRY = 3;
+    var ui = null;
+    var job = null;
+
+    function buildUI() {
+      if (ui) return ui;
+      var box = document.createElement("div");
+      box.className = "dlp";
+      box.hidden = true;
+      box.innerHTML =
+        '<div class="dlp-top"><span class="dlp-title">正在下载</span>' +
+        '<button class="dlp-cancel" type="button">取消</button></div>' +
+        '<div class="dlp-bar"><i></i></div>' +
+        '<div class="dlp-meta"><span class="dlp-pct">0%</span>' +
+        '<span class="dlp-speed">连接中…</span><span class="dlp-eta"></span></div>' +
+        '<div class="dlp-tip">16 路并发分片下载</div>';
+      document.body.appendChild(box);
+      ui = {
+        root: box,
+        title: box.querySelector(".dlp-title"),
+        bar: box.querySelector(".dlp-bar i"),
+        pct: box.querySelector(".dlp-pct"),
+        speed: box.querySelector(".dlp-speed"),
+        eta: box.querySelector(".dlp-eta"),
+        cancel: box.querySelector(".dlp-cancel")
+      };
+      ui.cancel.addEventListener("click", function () { stop("已取消下载"); });
+      return ui;
+    }
+
+    function fmtSpeed(bytesPerSec) {
+      if (!bytesPerSec || !isFinite(bytesPerSec)) return "—";
+      if (bytesPerSec >= 1048576) return (bytesPerSec / 1048576).toFixed(2) + " MB/s";
+      return Math.round(bytesPerSec / 1024) + " KB/s";
+    }
+
+    function fmtEta(sec) {
+      if (!isFinite(sec) || sec <= 0) return "";
+      if (sec < 60) return "约 " + Math.ceil(sec) + " 秒";
+      return "约 " + Math.floor(sec / 60) + " 分 " + Math.round(sec % 60) + " 秒";
+    }
+
+    function paint() {
+      if (!ui || !job) return;
+      var pct = job.size ? Math.min(100, (job.received / job.size) * 100) : 0;
+      ui.bar.style.width = pct.toFixed(1) + "%";
+      ui.pct.textContent = pct.toFixed(0) + "%";
+      var now = performance.now();
+      var dt = (now - job.lastTick) / 1000;
+      if (dt >= 0.4) {
+        var inst = (job.received - job.lastBytes) / dt;
+        job.speed = job.speed ? job.speed * 0.65 + inst * 0.35 : inst;
+        job.lastBytes = job.received;
+        job.lastTick = now;
+        ui.speed.textContent = fmtSpeed(job.speed);
+        ui.eta.textContent = fmtEta(job.size && job.speed ? (job.size - job.received) / job.speed : 0);
+      }
+    }
+
+    function stop(message) {
+      if (!job) return;
+      job.cancelled = true;
+      try { job.controller.abort(); } catch (e) {}
+      if (job.timer) clearInterval(job.timer);
+      if (job.writable) { try { job.writable.abort(); } catch (e) {} }
+      job = null;
+      if (ui) ui.root.hidden = true;
+      if (message) toast(message);
+    }
+
+    function retryable(fn, tries) {
+      return fn().catch(function (err) {
+        if (!tries) throw err;
+        return new Promise(function (r) { setTimeout(r, 500 * (MAX_RETRY - tries + 1)); })
+          .then(function () { return retryable(fn, tries - 1); });
+      });
+    }
+
+    function plainDownload(url, name) {
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function supported() {
+      return !!(window.fetch && window.AbortController && window.ReadableStream &&
+        (window.showSaveFilePicker || window.Blob));
+    }
+
+    function start(url, name) {
+      if (!supported()) return;
+      var mine = { cancelled: false, controller: new AbortController(), received: 0,
+                   size: 0, speed: 0, lastBytes: 0, lastTick: performance.now(), timer: null };
+      job = mine;
+      buildUI();
+      ui.root.hidden = false;
+      ui.title.textContent = "正在下载 " + name;
+      ui.bar.style.width = "0%";
+      ui.pct.textContent = "0%";
+      ui.speed.textContent = "连接中…";
+      ui.eta.textContent = "";
+
+      // 1) 先请求保存位置（必须在用户手势里，Chrome 才允许）
+      var picker = null;
+      if (window.showSaveFilePicker) {
+        picker = window.showSaveFilePicker({
+          suggestedName: name,
+          types: [{ description: "应用程序", accept: { "application/octet-stream": [".exe"] } }]
+        }).catch(function (err) {
+          if (err && err.name === "AbortError") { stop(null); return null; }
+          return null;              // 不支持/被策略拦下 → 回落到 Blob
+        });
+      } else {
+        picker = Promise.resolve(null);
+      }
+
+      Promise.resolve(picker).then(function (handle) {
+        if (!handle && job !== mine) return null;
+        return fetch(url, { method: "HEAD", cache: "no-store" }).then(function (res) {
+          if (!res.ok) throw new Error("HEAD " + res.status);
+          mine.size = parseInt(res.headers.get("content-length") || "0", 10);
+          var ranges = (res.headers.get("accept-ranges") || "").toLowerCase();
+          if (!mine.size || ranges !== "bytes") throw new Error("no-range");
+          if (handle) {
+            return handle.createWritable().then(function (w) { mine.writable = w; return "disk"; });
+          }
+          return "memory";
+        });
+      }).then(function (mode) {
+        if (!mode || mine.cancelled) return;
+        mine.mode = mode;
+        var chunk = Math.max(MIN_CHUNK, Math.ceil(mine.size / CONCURRENCY));
+        var parts = [];
+        for (var start = 0; start < mine.size; start += chunk) {
+          parts.push({ start: start, end: Math.min(start + chunk, mine.size) - 1, taken: 0 });
+        }
+        var writeChain = Promise.resolve();
+        function writeAt(pos, blob) {
+          writeChain = writeChain.then(function () {
+            return mine.writable.write({ type: "write", position: pos, data: blob });
+          });
+          return writeChain;
+        }
+        var sequence = 0;
+        function nextPart() {
+          if (mine.cancelled) return Promise.resolve();
+          var part = parts[sequence++];
+          if (!part) return Promise.resolve();
+          return retryable(function () {
+            return fetch(url, {
+              headers: { Range: "bytes=" + part.start + "-" + part.end },
+              signal: mine.controller.signal,
+              cache: "no-store"
+            }).then(function (res) {
+              if (res.status !== 206) throw new Error("range " + res.status);
+              var reader = res.body.getReader();
+              var buffers = [];
+              function pump() {
+                return reader.read().then(function (step) {
+                  if (step.done) return buffers;
+                  buffers.push(step.value);
+                  mine.received += step.value.length;
+                  paint();
+                  return pump();
+                });
+              }
+              return pump().then(function (list) {
+                var blob = new Blob(list);
+                if (mine.writable) return writeAt(part.start, blob);
+                part.blob = blob;
+              });
+            });
+          }, MAX_RETRY).then(nextPart);
+        }
+        var workers = [];
+        for (var i = 0; i < Math.min(CONCURRENCY, parts.length); i++) workers.push(nextPart());
+        mine.timer = setInterval(paint, 400);
+        return Promise.all(workers).then(function () {
+          clearInterval(mine.timer);
+          if (mine.cancelled) return;
+          if (mine.writable) return mine.writable.close();
+          var blob = new Blob(parts.map(function (p) { return p.blob; }),
+            { type: "application/octet-stream" });
+          var href = URL.createObjectURL(blob);
+          plainDownload(href, name);
+          setTimeout(function () { URL.revokeObjectURL(href); }, 60000);
+        });
+      }).then(function () {
+        if (job !== mine || mine.cancelled) return;
+        clearInterval(mine.timer || 0);
+        ui.bar.style.width = "100%";
+        ui.pct.textContent = "100%";
+        ui.speed.textContent = "已完成";
+        ui.eta.textContent = fmtSpeed(mine.speed);
+        job = null;
+        setTimeout(function () { if (ui) ui.root.hidden = true; toast("下载完成：" + name); }, 1500);
+      }).catch(function (err) {
+        if (mine.cancelled) return;
+        var wasDisk = !!mine.writable;
+        stop(null);
+        if (wasDisk) toast("分片下载中断，请重试或改用普通下载");
+        else { toast("分片下载不可用，已改用普通下载"); plainDownload(url, name); }
+        if (window.console) console.warn("[fast-dl]", err);
+      });
+    }
+
+    return { start: start, supported: supported };
+  })();
 
   /* ---------- 启动 ---------- */
   renderRelease();
