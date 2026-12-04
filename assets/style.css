@@ -1054,3 +1054,119 @@ section[id] { scroll-margin-top: 64px; }
 @media (max-width: 640px) {
   .dlp { left: 14px; right: 14px; bottom: 14px; width: auto; }
 }
+
+/* ---------- 指针交互 ---------- */
+.skip-link {
+  position: fixed; left: 16px; top: -64px; z-index: 300;
+  padding: 10px 16px; border-radius: 10px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 13px; font-weight: 600; text-decoration: none;
+  transition: top 0.25s var(--ease);
+}
+.skip-link:focus-visible { top: 14px; }
+
+/* 指针位置柔光：卡片、窗口、日志行 */
+.feature, .craft-item, .mock-window, .log-row { position: relative; }
+.feature { overflow: hidden; }
+.feature::after, .craft-item::after, .log-row::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%),
+              color-mix(in srgb, var(--accent) 15%, transparent), transparent 68%);
+  opacity: 0; transition: opacity 0.3s var(--ease);
+}
+.feature:hover::after, .craft-item:hover::after, .log-row:hover::after { opacity: 1; }
+
+/* 首屏窗口：指针掠过时的玻璃反光 */
+.mock-window::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; z-index: 6;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
+              rgba(255, 255, 255, 0.06), transparent 62%);
+  opacity: 0; transition: opacity 0.35s var(--ease);
+}
+.mock-window:hover::after { opacity: 1; }
+
+/* 磁吸：按钮随指针轻微位移（用 translate，避让既有 transform） */
+.magnetic { translate: 0 0; transition: translate 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* 导航链接：下划线扫过 */
+.nav-links a { position: relative; }
+.nav-links a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 1.5px;
+  background: var(--accent); border-radius: 2px;
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.32s var(--ease);
+}
+.nav-links a:hover::after, .nav-links a:focus-visible::after { transform: scaleX(1); }
+
+/* 品牌图标：悬停微转 */
+.brand-icon { transition: transform 0.35s var(--ease); }
+.brand:hover .brand-icon { transform: rotate(-6deg) scale(1.06); }
+
+/* 细节区：悬停轻抬 */
+.craft-item { transition: background 0.25s, transform 0.35s var(--ease); }
+.craft-item:hover { transform: translateY(-3px); }
+
+/* 下载行：指针光带 */
+.dl-row { position: relative; overflow: hidden; }
+.dl-row::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%),
+              rgba(255, 255, 255, 0.10), transparent 60%);
+  opacity: 0; transition: opacity 0.3s var(--ease);
+}
+.dl-row:hover::before { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .magnetic { translate: 0 0 !important; transition: none !important; }
+  .feature::after, .craft-item::after, .log-row::after,
+  .mock-window::after, .dl-row::before { display: none; }
+  .nav-links a::after, .brand-icon, .craft-item { transition: none; }
+}
+
+/* ---------- 可达性 / 平台惯例 ---------- */
+:root { color-scheme: dark; }
+[data-theme="light"] { color-scheme: light; }
+
+/* 导航链接命中区：文字高约 20px，补到 44px 高 */
+.nav-links { gap: 30px; }
+.nav-links a { padding: 12px 2px; }
+.nav-links a::after { bottom: 5px; }
+
+/* 锚点跳转不被固定导航遮住（导航 64 + 1px 边框 + 余量） */
+section[id] { scroll-margin-top: 78px; }
+
+/* 导航吸顶后加一层轻投影，滚动状态有反馈 */
+.nav { transition: box-shadow 0.3s var(--ease), background 0.3s var(--ease); }
+.nav.is-stuck {
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  box-shadow: 0 10px 30px -22px rgba(0, 0, 0, 0.8);
+}
+[data-theme="light"] .nav.is-stuck {
+  box-shadow: 0 10px 26px -24px rgba(16, 21, 28, 0.5);
+}
+
+/* 小标签提高到 10px，字距略放松 */
+.feature-tag { font-size: 10px; letter-spacing: 0.12em; }
+
+/* 按下反馈 */
+.feature:active { transform: scale(0.995); }
+
+/* ---------- 当前位置与微反馈 ---------- */
+.nav-links a.is-current { color: var(--text); }
+.nav-links a.is-current::after { transform: scaleX(1); }
+
+.feature-top svg { transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
+.feature:hover .feature-top svg {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+/* 问答区与上方标题左对齐，读起来不“缩进” */
+.faq-list { max-width: 1280px; }
+.faq-item { width: 100%; max-width: 860px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-top svg { transition: none; }
+}

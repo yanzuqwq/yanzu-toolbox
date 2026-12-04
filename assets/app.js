@@ -314,14 +314,20 @@
     var root = document.documentElement;
     var saved = null;
     try { saved = localStorage.getItem("yz-theme"); } catch (e) {}
-    if (saved) root.setAttribute("data-theme", saved);
+    // 没有手动选择时跟随系统外观（Apple HIG：尊重系统设置）
+    var prefersLight = window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: light)").matches;
+    function applyTheme(t) {
+      if (t === "light") root.setAttribute("data-theme", "light");
+      else root.removeAttribute("data-theme");
+    }
+    applyTheme(saved || (prefersLight ? "light" : "dark"));
     var btn = $("#theme-toggle");
     if (!btn) return;
     btn.addEventListener("click", function () {
-      var next = root.getAttribute("data-theme") === "light" ? "" : "light";
-      if (next) root.setAttribute("data-theme", next);
-      else root.removeAttribute("data-theme");
-      try { localStorage.setItem("yz-theme", next || "dark"); } catch (e) {}
+      var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      applyTheme(next);
+      try { localStorage.setItem("yz-theme", next); } catch (e) {}
     });
   }
 
@@ -787,6 +793,86 @@
     });
   }
 
+
+
+  /* ---------- 导航当前位置 ---------- */
+  function bindNavSpy() {
+    var links = Array.prototype.slice.call(document.querySelectorAll(".nav-links a"));
+    var map = links.map(function (a) {
+      var id = (a.getAttribute("href") || "").replace("#", "");
+      var sec = id ? document.getElementById(id) : null;
+      return sec ? { a: a, sec: sec } : null;
+    }).filter(Boolean);
+    if (!map.length) return;
+    var active = null;
+    function update() {
+      var y = window.scrollY;
+      var line = y + 130;
+      var cur = null;
+      map.forEach(function (m) {
+        var top = m.sec.getBoundingClientRect().top + y;
+        if (top <= line) cur = m;
+      });
+      if (window.innerHeight + y >= document.documentElement.scrollHeight - 4) {
+        cur = map[map.length - 1];
+      }
+      if (cur === active) return;
+      active = cur;
+      map.forEach(function (m) {
+        var on = m === cur;
+        m.a.classList.toggle("is-current", on);
+        if (on) m.a.setAttribute("aria-current", "true");
+        else m.a.removeAttribute("aria-current");
+      });
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  }
+
+  /* ---------- 导航吸顶状态 ---------- */
+  function bindNavState() {
+    var nav = $("#nav");
+    if (!nav) return;
+    var onScroll = function () { nav.classList.toggle("is-stuck", window.scrollY > 8); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* ---------- 指针交互：卡片柔光 ---------- */
+  function bindSpotlight() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var targets = document.querySelectorAll(
+      ".feature, .craft-item, .log-row, .mock-window, .dl-row");
+    targets.forEach(function (el) {
+      el.addEventListener("pointermove", function (e) {
+        if (e.pointerType && e.pointerType !== "mouse") return;
+        var b = el.getBoundingClientRect();
+        el.style.setProperty("--mx", Math.round(e.clientX - b.left) + "px");
+        el.style.setProperty("--my", Math.round(e.clientY - b.top) + "px");
+      });
+    });
+  }
+
+  /* ---------- 指针交互：按钮磁吸 ---------- */
+  function bindMagnet() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(hover: hover)").matches) return;
+    var els = document.querySelectorAll(
+      ".btn-accent, .nav-cta, .btn-lg, .to-top, .theme-toggle, .dl-row");
+    els.forEach(function (el) {
+      el.classList.add("magnetic");
+      el.addEventListener("pointermove", function (e) {
+        if (e.pointerType && e.pointerType !== "mouse") return;
+        var b = el.getBoundingClientRect();
+        var dx = (e.clientX - (b.left + b.width / 2)) / b.width;
+        var dy = (e.clientY - (b.top + b.height / 2)) / b.height;
+        el.style.translate = (dx * 6).toFixed(2) + "px " + (dy * 4).toFixed(2) + "px";
+      });
+      el.addEventListener("pointerleave", function () { el.style.translate = ""; });
+    });
+  }
+
   /* ---------- 启动 ---------- */
   renderRelease();
   renderTimeline();
@@ -796,6 +882,10 @@
   bindCardTilt();
   bindToTop();
   bindFaq();
+  bindNavState();
+  bindNavSpy();
+  bindSpotlight();
+  bindMagnet();
   bindReveal();      // 放在渲染之后，保证动态生成的元素也有动效
   $("#year").textContent = new Date().getFullYear();
 })();
