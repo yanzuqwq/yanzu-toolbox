@@ -451,6 +451,7 @@
     var STALL_MS = 8000;          // 观察窗口
     var MIN_WINDOW_BYTES = 16384; // 窗口内不到 16KB 才算真卡死（避免误杀慢速分片）
     var ui = null;
+    var doneTimer = null;
     var job = null;
 
     var MIRRORS = ["dl", "dl2", "dl3", "dl4", "dl5", "dl6", "dl7", "dl8"];
@@ -469,16 +470,28 @@
       box.className = "dlp";
       box.hidden = true;
       box.innerHTML =
-        '<div class="dlp-top"><span class="dlp-title">正在下载</span>' +
-        '<button class="dlp-cancel" type="button">取消</button></div>' +
+        '<span class="dlp-glow" aria-hidden="true"></span>' +
+        '<div class="dlp-top">' +
+        '<span class="dlp-badge" aria-hidden="true">' +
+        '<svg class="dlp-ic-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M12 5v9m0 0 3.6-3.6M12 14 8.4 10.4"/><path d="M5.5 18.5h13"/></svg>' +
+        '<svg class="dlp-ic-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M5.5 12.6 10 17.1 18.6 7.4"/></svg>' +
+        '</span>' +
+        '<span class="dlp-head"><span class="dlp-title">正在下载</span>' +
+        '<span class="dlp-sub">连接中…</span></span>' +
+        '<button class="dlp-cancel" type="button">取消</button>' +
+        '</div>' +
         '<div class="dlp-bar"><i></i></div>' +
         '<div class="dlp-meta"><span class="dlp-pct">0%</span>' +
-        '<span class="dlp-speed">连接中…</span><span class="dlp-eta"></span></div>' +
-        '<div class="dlp-tip">16 路并发分片下载</div>';
+        '<span class="dlp-speed">连接中…</span><span class="dlp-eta"></span></div>';
       document.body.appendChild(box);
       ui = {
         root: box,
         title: box.querySelector(".dlp-title"),
+        sub: box.querySelector(".dlp-sub"),
         bar: box.querySelector(".dlp-bar i"),
         pct: box.querySelector(".dlp-pct"),
         speed: box.querySelector(".dlp-speed"),
@@ -526,6 +539,28 @@
       }
     }
 
+    function finish(name, size) {
+      if (!ui) return;
+      ui.root.classList.add("is-done");
+      ui.title.textContent = "下载完成";
+      ui.sub.textContent = name + (size ? " · " + (size / 1048576).toFixed(1) + " MB" : "");
+      ui.pct.textContent = "100%";
+      ui.speed.textContent = "已保存";
+      ui.eta.textContent = "";
+      liftToTop(true);
+      clearTimeout(doneTimer);
+      doneTimer = setTimeout(function () {
+        ui.root.classList.remove("is-done");
+        ui.root.classList.add("is-leaving");
+        setTimeout(function () {
+          if (!ui) return;
+          ui.root.hidden = true;
+          ui.root.classList.remove("is-leaving");
+          liftToTop(false);
+        }, 320);
+      }, 4200);
+    }
+
     function stop(message) {
       if (!job) return;
       job.cancelled = true;
@@ -570,7 +605,9 @@
       buildUI();
       ui.root.hidden = false;
       liftToTop(true);
-      ui.title.textContent = "正在下载 " + name;
+      ui.root.classList.remove("is-done", "is-leaving");
+      ui.title.textContent = "正在下载";
+      ui.sub.textContent = name;
       ui.bar.style.width = "0%";
       ui.pct.textContent = "0%";
       ui.speed.textContent = "连接中…";
@@ -595,6 +632,7 @@
         return fetch(url, { method: "HEAD", cache: "no-store" }).then(function (res) {
           if (!res.ok) throw new Error("HEAD " + res.status);
           mine.size = parseInt(res.headers.get("content-length") || "0", 10);
+          if (mine.size) ui.sub.textContent = name + " · " + (mine.size / 1048576).toFixed(1) + " MB";
           var ranges = (res.headers.get("accept-ranges") || "").toLowerCase();
           if (!mine.size || ranges !== "bytes") throw new Error("no-range");
           if (handle) {
@@ -687,12 +725,8 @@
       }).then(function () {
         if (job !== mine || mine.cancelled) return;
         clearInterval(mine.timer || 0);
-        ui.bar.style.width = "100%";
-        ui.pct.textContent = "100%";
-        ui.speed.textContent = "已完成";
-        ui.eta.textContent = fmtSpeed(mine.speed);
         job = null;
-        setTimeout(function () { if (ui) ui.root.hidden = true; liftToTop(false); toast("下载完成：" + name); }, 1500);
+        finish(name, mine.size || 0);
       }).catch(function (err) {
         if (mine.cancelled) return;
         var wasDisk = !!mine.writable;
