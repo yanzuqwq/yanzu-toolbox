@@ -422,7 +422,8 @@
     var CONCURRENCY = 16;
     var MIN_CHUNK = 1024 * 1024;
     var MAX_RETRY = 3;
-    var STALL_MS = 8000;   // 单个分片 8 秒没有新数据就换线路重来
+    var STALL_MS = 8000;          // 观察窗口
+    var MIN_WINDOW_BYTES = 65536; // 窗口内不到 64KB 即视为卡死，换线路
     var ui = null;
     var job = null;
 
@@ -591,20 +592,29 @@
           return writeChain;
         }
         var sequence = 0;
+        var inflight = [];
+        // 每 400ms 扫一次在途分片：8 秒内不到 64KB 就判定为「卡住」，abort 后换线路重试
+        function sweepSlow() {
+          var now = performance.now();
+          for (var k = inflight.length - 1; k >= 0; k--) {
+            var r = inflight[k];
+            if (now - r.at <= STALL_MS) continue;
+            if (r.n < MIN_WINDOW_BYTES) {
+              try { r.ctl.abort(); } catch (e) {}
+              inflight.splice(k, 1);
+            } else { r.n = 0; r.at = now; }
+          }
+        }
         function nextPart() {
           if (mine.cancelled) return Promise.resolve();
           var part = parts[sequence++];
           if (!part) return Promise.resolve();
           return retryable(function (attempt) {
             var ctl = new AbortController();
-            var stall = null;
+            var rec = { ctl: ctl, n: 0, at: performance.now() };
+            inflight.push(rec);
             mine.stopFns = mine.stopFns || [];
             mine.stopFns.push(function () { try { ctl.abort(); } catch (e) {} });
-            function rearm() {
-              clearTimeout(stall);
-              stall = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, STALL_MS);
-            }
-            rearm();
             return fetch(mirrorUrl(url, part.index + attempt), {
               headers: { Range: "bytes=" + part.start + "-" + part.end },
               signal: ctl.signal,
@@ -615,8 +625,12 @@
               var buffers = [];
               function pump() {
                 return reader.read().then(function (step) {
-                  if (step.done) { clearTimeout(stall); return buffers; }
-                  rearm();
+                  if (step.done) {
+                    var at = inflight.indexOf(rec);
+                    if (at >= 0) inflight.splice(at, 1);
+                    return buffers;
+                  }
+                  rec.n += step.value.length;
                   buffers.push(step.value);
                   mine.received += step.value.length;
                   paint();
@@ -633,7 +647,7 @@
         }
         var workers = [];
         for (var i = 0; i < Math.min(CONCURRENCY, parts.length); i++) workers.push(nextPart());
-        mine.timer = setInterval(paint, 400);
+        mine.timer = setInterval(function () { sweepSlow(); paint(); }, 400);
         return Promise.all(workers).then(function () {
           clearInterval(mine.timer);
           if (mine.cancelled) return;
