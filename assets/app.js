@@ -422,6 +422,7 @@
     var CONCURRENCY = 16;
     var MIN_CHUNK = 1024 * 1024;
     var MAX_RETRY = 3;
+    var STALL_MS = 8000;   // 单个分片 8 秒没有新数据就换线路重来
     var ui = null;
     var job = null;
 
@@ -502,6 +503,7 @@
       if (!job) return;
       job.cancelled = true;
       try { job.controller.abort(); } catch (e) {}
+      (job.stopFns || []).forEach(function (fn) { try { fn(); } catch (e) {} });
       if (job.timer) clearInterval(job.timer);
       if (job.writable) { try { job.writable.abort(); } catch (e) {} }
       job = null;
@@ -512,7 +514,7 @@
 
     function retryable(fn, tries) {
       return fn(MAX_RETRY - tries).catch(function (err) {
-        if (!tries) throw err;
+        if (!job || job.cancelled || !tries) throw err;
         return new Promise(function (r) { setTimeout(r, 500 * (MAX_RETRY - tries + 1)); })
           .then(function () { return retryable(fn, tries - 1); });
       });
@@ -594,9 +596,18 @@
           var part = parts[sequence++];
           if (!part) return Promise.resolve();
           return retryable(function (attempt) {
+            var ctl = new AbortController();
+            var stall = null;
+            mine.stopFns = mine.stopFns || [];
+            mine.stopFns.push(function () { try { ctl.abort(); } catch (e) {} });
+            function rearm() {
+              clearTimeout(stall);
+              stall = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, STALL_MS);
+            }
+            rearm();
             return fetch(mirrorUrl(url, part.index + attempt), {
               headers: { Range: "bytes=" + part.start + "-" + part.end },
-              signal: mine.controller.signal,
+              signal: ctl.signal,
               cache: "no-store"
             }).then(function (res) {
               if (res.status !== 206) throw new Error("range " + res.status);
@@ -604,7 +615,8 @@
               var buffers = [];
               function pump() {
                 return reader.read().then(function (step) {
-                  if (step.done) return buffers;
+                  if (step.done) { clearTimeout(stall); return buffers; }
+                  rearm();
                   buffers.push(step.value);
                   mine.received += step.value.length;
                   paint();
