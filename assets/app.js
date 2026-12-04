@@ -451,6 +451,14 @@
       return ui;
     }
 
+    function liftToTop(on) {
+      var el = document.getElementById("to-top");
+      if (!el) return;
+      if (!on) { el.style.setProperty("--lift", "0px"); return; }
+      var h = ui && !ui.root.hidden ? ui.root.offsetHeight : 0;
+      el.style.setProperty("--lift", -(h + 26) + "px");
+    }
+
     function fmtSpeed(bytesPerSec) {
       if (!bytesPerSec || !isFinite(bytesPerSec)) return "—";
       if (bytesPerSec >= 1048576) return (bytesPerSec / 1048576).toFixed(2) + " MB/s";
@@ -488,6 +496,7 @@
       if (job.writable) { try { job.writable.abort(); } catch (e) {} }
       job = null;
       if (ui) ui.root.hidden = true;
+      liftToTop(false);
       if (message) toast(message);
     }
 
@@ -521,6 +530,7 @@
       job = mine;
       buildUI();
       ui.root.hidden = false;
+      liftToTop(true);
       ui.title.textContent = "正在下载 " + name;
       ui.bar.style.width = "0%";
       ui.pct.textContent = "0%";
@@ -620,7 +630,7 @@
         ui.speed.textContent = "已完成";
         ui.eta.textContent = fmtSpeed(mine.speed);
         job = null;
-        setTimeout(function () { if (ui) ui.root.hidden = true; toast("下载完成：" + name); }, 1500);
+        setTimeout(function () { if (ui) ui.root.hidden = true; liftToTop(false); toast("下载完成：" + name); }, 1500);
       }).catch(function (err) {
         if (mine.cancelled) return;
         var wasDisk = !!mine.writable;

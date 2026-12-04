@@ -746,13 +746,14 @@ section[id] { scroll-margin-top: 64px; }
   color: var(--text-dim); cursor: pointer;
   opacity: 0; transform: translateY(10px);
   pointer-events: none;
-  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease),
+  transition: opacity 0.35s var(--ease),
+              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
               color 0.25s, border-color 0.25s, background 0.25s;
 }
-.to-top.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.to-top.show { opacity: 1; transform: translateY(var(--lift, 0px)); pointer-events: auto; }
 .to-top:hover {
   color: var(--accent); border-color: var(--accent);
-  transform: translateY(-3px);
+  transform: translateY(calc(var(--lift, 0px) - 3px));
 }
 
 /* ---------- 轻提示 ---------- */
