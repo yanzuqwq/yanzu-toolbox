@@ -511,7 +511,7 @@
     }
 
     function retryable(fn, tries) {
-      return fn().catch(function (err) {
+      return fn(MAX_RETRY - tries).catch(function (err) {
         if (!tries) throw err;
         return new Promise(function (r) { setTimeout(r, 500 * (MAX_RETRY - tries + 1)); })
           .then(function () { return retryable(fn, tries - 1); });
@@ -593,8 +593,8 @@
           if (mine.cancelled) return Promise.resolve();
           var part = parts[sequence++];
           if (!part) return Promise.resolve();
-          return retryable(function () {
-            return fetch(mirrorUrl(url, part.index), {
+          return retryable(function (attempt) {
+            return fetch(mirrorUrl(url, part.index + attempt), {
               headers: { Range: "bytes=" + part.start + "-" + part.end },
               signal: mine.controller.signal,
               cache: "no-store"
