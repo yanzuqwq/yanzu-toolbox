@@ -1066,7 +1066,7 @@ section[id] { scroll-margin-top: 64px; }
 .skip-link:focus-visible { top: 14px; }
 
 /* 指针位置柔光：卡片、窗口、日志行 */
-.feature, .craft-item, .mock-window, .log-row { position: relative; }
+.feature, .craft-item, .log-row { position: relative; }
 .feature { overflow: hidden; }
 .feature::after, .craft-item::after, .log-row::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit;
@@ -1077,15 +1077,6 @@ section[id] { scroll-margin-top: 64px; }
 }
 .feature:hover::after, .craft-item:hover::after, .log-row:hover::after { opacity: 1; }
 
-/* 首屏窗口：指针掠过时的玻璃反光 */
-.mock-window::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit;
-  pointer-events: none; z-index: 6;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
-              rgba(255, 255, 255, 0.06), transparent 62%);
-  opacity: 0; transition: opacity 0.35s var(--ease);
-}
-.mock-window:hover::after { opacity: 1; }
 
 /* 磁吸：按钮随指针轻微位移（用 translate，避让既有 transform） */
 .magnetic { translate: 0 0; transition: translate 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -1121,7 +1112,7 @@ section[id] { scroll-margin-top: 64px; }
 @media (prefers-reduced-motion: reduce) {
   .magnetic { translate: 0 0 !important; transition: none !important; }
   .feature::after, .craft-item::after, .log-row::after,
-  .mock-window::after, .dl-row::before { display: none; }
+  .dl-row::before { display: none; }
   .nav-links a::after, .brand-icon, .craft-item { transition: none; }
 }
 

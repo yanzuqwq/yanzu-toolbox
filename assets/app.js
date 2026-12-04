@@ -843,7 +843,7 @@
   function bindSpotlight() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var targets = document.querySelectorAll(
-      ".feature, .craft-item, .log-row, .mock-window, .dl-row");
+      ".feature, .craft-item, .log-row, .dl-row");
     targets.forEach(function (el) {
       el.addEventListener("pointermove", function (e) {
         if (e.pointerType && e.pointerType !== "mouse") return;
@@ -867,7 +867,7 @@
         var b = el.getBoundingClientRect();
         var dx = (e.clientX - (b.left + b.width / 2)) / b.width;
         var dy = (e.clientY - (b.top + b.height / 2)) / b.height;
-        el.style.translate = (dx * 6).toFixed(2) + "px " + (dy * 4).toFixed(2) + "px";
+        el.style.translate = (dx * 3).toFixed(2) + "px " + (dy * 2).toFixed(2) + "px";
       });
       el.addEventListener("pointerleave", function () { el.style.translate = ""; });
     });
