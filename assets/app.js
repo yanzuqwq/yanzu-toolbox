@@ -453,8 +453,7 @@
     var ui = null;
     var job = null;
 
-    var MIRRORS = ["dl", "dl2", "dl3", "dl4", "dl5", "dl6", "dl7", "dl8",
-                   "dl9", "dl10", "dl11", "dl12", "dl13", "dl14", "dl15", "dl16"];
+    var MIRRORS = ["dl", "dl2", "dl3", "dl4", "dl5", "dl6", "dl7", "dl8"];
 
     // 同一份文件分发到多个子域：浏览器按域名各开连接，绕开单连接的带宽限制
     function mirrorUrl(url, index) {
