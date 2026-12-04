@@ -444,8 +444,9 @@
 
   /* ---------- 浏览器内分片下载（16 路 Range + 直接写盘） ---------- */
   var FastDL = (function () {
-    var CONCURRENCY = 16;
-    var MIN_CHUNK = 1024 * 1024;
+    var CONCURRENCY = 16;        // 同时在途的分片数
+    var TARGET_PARTS = 32;       // 总片数：片越小，尾巴越短
+    var MIN_CHUNK = 512 * 1024;  // 单片最小 512KB，再小请求开销反超
     var MAX_RETRY = 5;
     var STALL_MS = 8000;          // 观察窗口
     var MIN_WINDOW_BYTES = 16384; // 窗口内不到 16KB 才算真卡死（避免误杀慢速分片）
@@ -604,7 +605,7 @@
       }).then(function (mode) {
         if (!mode || mine.cancelled) return;
         mine.mode = mode;
-        var chunk = Math.max(MIN_CHUNK, Math.ceil(mine.size / CONCURRENCY));
+        var chunk = Math.max(MIN_CHUNK, Math.ceil(mine.size / TARGET_PARTS));
         var parts = [];
         for (var start = 0; start < mine.size; start += chunk) {
           parts.push({ start: start, end: Math.min(start + chunk, mine.size) - 1, taken: 0, index: parts.length });
