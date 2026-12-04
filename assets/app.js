@@ -23,12 +23,18 @@
 
   /* ---------- 轻提示 ---------- */
   var toastTimer = null;
-  function toast(msg) {
+  var TOAST_TITLE = { ok: "已完成", warn: "注意", error: "出错了", info: "提示" };
+  function toast(msg, kind) {
     var el = $("#toast");
-    el.textContent = msg;
+    if (!el) return;
+    kind = TOAST_TITLE[kind] ? kind : "info";
+    el.className = "toast kind-" + kind;
+    el.querySelector(".toast-title").textContent = TOAST_TITLE[kind];
+    el.querySelector(".toast-sub").textContent = msg;
+    void el.offsetWidth;
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 3600);
   }
 
   /* ---------- 渲染版本信息 ---------- */
@@ -123,21 +129,21 @@
       if (!d.url || d.url === "#") {
         a.addEventListener("click", function (e) {
           e.preventDefault();
-          toast("下载链接尚未配置 — 请在 assets/releases.js 中填写真实地址");
+          toast("下载链接尚未配置 — 请在 assets/releases.js 中填写真实地址", "error");
         });
       } else if (/^https?:/i.test(d.url)) {
         if (d.primary && isInAppBrowser()) {
           // 微信 / QQ 等内置浏览器会静默拦截 EXE 下载，先提示用户换到系统浏览器
           a.addEventListener("click", function (e) {
             e.preventDefault();
-            toast("微信 / QQ 里下载不了 EXE，点右上角 ⋯ 选「在浏览器打开」再下载");
+            toast("微信 / QQ 里下载不了 EXE，点右上角 ⋯ 选「在浏览器打开」再下载", "warn");
           });
         } else if (d.primary && isMobile()) {
           // 手机无法安装 Windows 程序：直接交给系统浏览器下载，并说明
           a.target = "_blank";
           a.rel = "noopener noreferrer";
           a.addEventListener("click", function () {
-            toast("手机装不了 EXE，已开始下载文件；请拷到电脑运行，或用下方网盘通道");
+            toast("手机装不了 EXE，已开始下载文件；请拷到电脑运行，或用下方网盘通道", "warn");
           });
         } else if (d.primary && FastDL.supported()) {
           // 主通道：浏览器内 16 路分片下载
@@ -276,7 +282,7 @@
       var text = $("#sha-value").textContent;
       if (!text || text === "—") return;
       var done = function () {
-        toast("SHA-256 已复制到剪贴板");
+        toast("SHA-256 已复制到剪贴板", "ok");
         btn.classList.add("copied");
         btn.textContent = "✓ 已复制";
         setTimeout(function () {
@@ -299,7 +305,7 @@
     document.body.appendChild(ta);
     ta.select();
     try { document.execCommand("copy"); done(); }
-    catch (e) { toast("复制失败，请手动选择复制"); }
+    catch (e) { toast("复制失败，请手动选择复制", "error"); }
     document.body.removeChild(ta);
   }
 
@@ -731,8 +737,8 @@
         if (mine.cancelled) return;
         var wasDisk = !!mine.writable;
         stop(null);
-        if (wasDisk) toast("分片下载中断，请重试或改用普通下载");
-        else { toast("分片下载不可用，已改用普通下载"); plainDownload(url, name); }
+        if (wasDisk) toast("分片下载中断，请重试或改用普通下载", "warn");
+        else { toast("分片下载不可用，已改用普通下载", "warn"); plainDownload(url, name); }
         if (window.console) console.warn("[fast-dl]", err);
       });
     }

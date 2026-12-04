@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/arcs-favicon.png">
 <link rel="preload" as="image" href="assets/arcs-icon.webp">
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=2.0.2-11">
+<link rel="stylesheet" href="assets/style.css?v=2.0.2-12">
 </head>
 <body id="top">
   <!-- 图标精灵：进程磁贴与更新日志的语言标志 -->
@@ -389,9 +389,20 @@
 </button>
 
 <!-- 轻提示 -->
-<div class="toast mono" id="toast" role="status"></div>
+<div class="toast kind-info" id="toast" role="status" aria-live="polite">
+  <span class="toast-badge" aria-hidden="true">
+    <svg class="ti ti-ok" viewBox="0 0 20 20"><path d="M5 10.6l3.1 3.1L15 6.8"/></svg>
+    <svg class="ti ti-warn" viewBox="0 0 20 20"><path d="M10 6.4v4.4"/><circle cx="10" cy="14.1" r="1" fill="currentColor" stroke="none"/></svg>
+    <svg class="ti ti-error" viewBox="0 0 20 20"><path d="M7.2 7.2l5.6 5.6M12.8 7.2l-5.6 5.6"/></svg>
+    <svg class="ti ti-info" viewBox="0 0 20 20"><path d="M10 9.2v4.8"/><circle cx="10" cy="6.3" r="1" fill="currentColor" stroke="none"/></svg>
+  </span>
+  <span class="toast-body">
+    <strong class="toast-title">提示</strong>
+    <span class="toast-sub"></span>
+  </span>
+</div>
 
-<script src="assets/releases.js?v=2.0.2-11"></script>
-<script src="assets/app.js?v=2.0.2-11"></script>
+<script src="assets/releases.js?v=2.0.2-12"></script>
+<script src="assets/app.js?v=2.0.2-12"></script>
 </body>
 </html>
