@@ -9,6 +9,18 @@
   var R = window.RELEASES || {};
   var $ = function (sel) { return document.querySelector(sel); };
 
+  /* ---------- 设备判断（决定下载走哪条通道） ---------- */
+  function isMobile() {
+    var ua = navigator.userAgent || "";
+    if (/Android|iPhone|iPad|iPod|Windows Phone|HarmonyOS|Mobile/i.test(ua)) return true;
+    // iPadOS 13+ 会伪装成 macOS
+    return /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  }
+  function isInAppBrowser() {
+    var ua = navigator.userAgent || "";
+    return /MicroMessenger|MQQBrowser|QQ\/|Weibo|AlipayClient|DingTalk|aweme|BytedanceWebview|UCBrowser/i.test(ua);
+  }
+
   /* ---------- 轻提示 ---------- */
   var toastTimer = null;
   function toast(msg) {
@@ -114,7 +126,20 @@
           toast("下载链接尚未配置 — 请在 assets/releases.js 中填写真实地址");
         });
       } else if (/^https?:/i.test(d.url)) {
-        if (d.primary && FastDL.supported()) {
+        if (d.primary && isInAppBrowser()) {
+          // 微信 / QQ 等内置浏览器会静默拦截 EXE 下载，先提示用户换到系统浏览器
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            toast("微信 / QQ 里下载不了 EXE，点右上角 ⋯ 选「在浏览器打开」再下载");
+          });
+        } else if (d.primary && isMobile()) {
+          // 手机无法安装 Windows 程序：直接交给系统浏览器下载，并说明
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.addEventListener("click", function () {
+            toast("手机装不了 EXE，已开始下载文件；请拷到电脑运行，或用下方网盘通道");
+          });
+        } else if (d.primary && FastDL.supported()) {
           // 主通道：浏览器内 16 路分片下载
           a.addEventListener("click", function (e) {
             e.preventDefault();
