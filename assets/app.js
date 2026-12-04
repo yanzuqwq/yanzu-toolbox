@@ -425,6 +425,16 @@
     var ui = null;
     var job = null;
 
+    var MIRRORS = ["dl", "dl2", "dl3", "dl4"];
+
+    // 同一份文件分发到多个子域：浏览器按域名各开连接，绕开单连接的带宽限制
+    function mirrorUrl(url, index) {
+      if (MIRRORS.length < 2) return url;
+      var host = MIRRORS[index % MIRRORS.length];
+      if (host === "dl") return url;
+      return url.replace("//dl.yanzutoolbox.cn", "//" + host + ".yanzutoolbox.cn");
+    }
+
     function buildUI() {
       if (ui) return ui;
       var box = document.createElement("div");
@@ -569,7 +579,7 @@
         var chunk = Math.max(MIN_CHUNK, Math.ceil(mine.size / CONCURRENCY));
         var parts = [];
         for (var start = 0; start < mine.size; start += chunk) {
-          parts.push({ start: start, end: Math.min(start + chunk, mine.size) - 1, taken: 0 });
+          parts.push({ start: start, end: Math.min(start + chunk, mine.size) - 1, taken: 0, index: parts.length });
         }
         var writeChain = Promise.resolve();
         function writeAt(pos, blob) {
@@ -584,7 +594,7 @@
           var part = parts[sequence++];
           if (!part) return Promise.resolve();
           return retryable(function () {
-            return fetch(url, {
+            return fetch(mirrorUrl(url, part.index), {
               headers: { Range: "bytes=" + part.start + "-" + part.end },
               signal: mine.controller.signal,
               cache: "no-store"
