@@ -19,23 +19,22 @@ window.RELEASES = {
   date: "2026-12-04",
   size: "20.8 MB",
   platform: "Windows 10 / 11 · x64",
-  sha256: "568B2BE08EC2F9C63301C1FF890AEE0980A3EC1FE52BF62D69386096B33D0673",
+  sha256: "8059F3A5D41F9C77FCA02F8A5B51ADA644EAD1D8A2E55E265526E2CCCCF7D889",
 
   /* 下载渠道：primary 为主按钮 */
   downloads: [
     {
-      label: "夸克网盘",
-      sub: "推荐 · 提取码 tJ86",
-      file: "2.0.1 · 提取码 tJ86",
-      url: "https://pan.quark.cn/s/807f262f21e9?pwd=tJ86",
+      label: "彦祖工具箱2.0.1.exe",
+      sub: "官方直链 · 单文件下载即用",
+      file: "2.0.1 · 20.8 MB",
+      url: "download/yanzu-toolbox-2.0.1.exe",
       primary: true
     },
     {
-      label: "彦祖工具箱2.0.1.exe",
-      sub: "单文件 · 下载即用",
-      file: "2.0.1 · 20.8 MB",
-      url: "download/yanzu-toolbox-2.0.1.exe",
-      note: "作者没米米开好服务器，下载太慢了，夸克网盘会好很多",
+      label: "夸克网盘",
+      sub: "备用通道 · 提取码 tJ86",
+      file: "2.0.1 · 提取码 tJ86",
+      url: "https://pan.quark.cn/s/807f262f21e9?pwd=tJ86",
       primary: false
     }
   ],
