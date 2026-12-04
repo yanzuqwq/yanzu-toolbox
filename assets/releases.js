@@ -27,7 +27,7 @@ window.RELEASES = {
       label: "彦祖工具箱2.0.1.exe",
       sub: "官方直链 · 单文件下载即用",
       file: "2.0.1 · 20.8 MB",
-      url: "download/yanzu-toolbox-2.0.1.exe",
+      url: "https://dl.yanzutoolbox.cn/yanzu-toolbox-2.0.1.exe",
       primary: true
     },
     {
