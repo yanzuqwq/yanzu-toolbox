@@ -5,6 +5,15 @@
    浅色 #F4F6FA 冷白底 + #1A63D6 深蓝强调，两套令牌互不借用
    ============================================================ */
 
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   /* 与软件 2.0（Avalonia Themes/Tokens.axaml）深色令牌一一对应 */
   --bg: #0b0f14;
@@ -23,7 +32,7 @@
   --green-soft: rgba(72, 198, 138, 0.14);
   --radius: 12px;
   --radius-sm: 8px;
-  --sans: "Microsoft YaHei UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --sans: "Inter", "Microsoft YaHei UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   /* 软件界面里的等宽字体：Cascadia Mono，中文回落雅黑 */
   --mono: "Cascadia Mono", Consolas, "Microsoft YaHei UI", "Microsoft YaHei", monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -266,7 +275,7 @@ a { color: inherit; }
 .mock-winbtns i.close:hover { background: #c42b1c; color: #fff; }
 .mock-winbtns b { width: 1px; height: 12px; background: var(--border); margin: 0 3px; }
 
-.mock-body { display: flex; height: 452px; background: var(--card); }
+.mock-body { display: flex; height: 478px; background: var(--card); }
 
 .mock-sidebar {
   width: 138px; flex-shrink: 0;
@@ -640,6 +649,52 @@ section[id] { scroll-margin-top: 64px; }
 }
 .log-notes li::before { content: "—"; position: absolute; left: 0; color: var(--accent); }
 
+/* 更新日志分组（1.3.x / 1.4.x / 2.0.x …） */
+.log-group { border-top: 1px solid var(--border); }
+.log-head {
+  width: 100%; display: grid; grid-template-columns: 1fr auto auto 28px;
+  align-items: center; gap: 20px; padding: 28px 16px; margin: 0 -16px;
+  background: none; border: 0; color: inherit; font: inherit;
+  text-align: left; cursor: pointer;
+  border-radius: var(--radius-sm); transition: background 0.25s;
+}
+.log-head:hover { background: var(--hover); }
+.log-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.log-series {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 700; font-size: 25px; letter-spacing: -0.015em; color: var(--text);
+}
+.log-series .sq { color: var(--accent); font-size: 11px; }
+.log-range { font-family: var(--mono); font-size: 12.5px; color: var(--text-dim); }
+.log-count {
+  font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+  padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; white-space: nowrap;
+}
+.log-chev {
+  display: grid; place-items: center; width: 30px; height: 30px;
+  border: 1px solid var(--border); border-radius: 8px; color: var(--text-dim);
+  transition: transform 0.38s cubic-bezier(0.22, 0.61, 0.36, 1), color 0.25s, border-color 0.25s;
+}
+.log-chev svg { width: 15px; height: 15px; display: block; }
+.log-group[data-open="true"] .log-chev {
+  transform: rotate(180deg); color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+}
+.log-body {
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.log-group[data-open="true"] .log-body { grid-template-rows: 1fr; }
+.log-body-inner { overflow: hidden; }
+.log-body-inner > .log-row { opacity: 0; transition: opacity 0.3s ease 0.06s; }
+.log-group[data-open="true"] .log-body-inner > .log-row { opacity: 1; }
+.log-group .log-row { border-top: 1px solid var(--border); }
+.log-body-inner > .log-row:first-child { border-top: 0; }
+
+.log-meta { display: flex; flex-direction: column; gap: 5px; }
+.log-body-inner > .log-row { grid-template-columns: 232px minmax(0, 1fr); gap: 26px; }
+.log-body-inner .log-date { padding-top: 0; }
+
 /* ---------- FAQ ---------- */
 .faq-list { max-width: 900px; margin: 0 auto; padding: 40px 48px 70px; display: flex; flex-direction: column; gap: 14px; }
 .faq-item {
@@ -753,7 +808,7 @@ section[id] { scroll-margin-top: 64px; }
   .mock-sidebar { width: 92px; padding: 6px 6px 8px; }
   .mock-nav { font-size: 9.5px; padding: 6px 8px; }
   .mock-side-note { font-size: 8px; }
-  .mock-body { height: 432px; }
+  .mock-body { height: 456px; }
   .mock-page-head { padding: 10px 12px 10px; }
   .mock-page-head h4 { font-size: 13.5px; }
   /* 小屏说明文字换行两行，不再被省略号截断 */
@@ -795,6 +850,11 @@ section[id] { scroll-margin-top: 64px; }
   .dl-facts b { flex: 1 1 auto; min-width: 0; }
 
   .log-row { grid-template-columns: 1fr; gap: 8px; }
+  .log-body-inner > .log-row { grid-template-columns: 1fr; gap: 10px; }
+  .log-head { grid-template-columns: 1fr auto 30px; gap: 12px; padding: 22px 16px; }
+  .log-range { display: none; }
+  .log-series { font-size: 21px; }
+
   .mock-window { transform: none; animation: none; }
   .to-top { right: 16px; bottom: 16px; width: 42px; height: 42px; }
   .footer-inner { padding: 22px; gap: 16px; }

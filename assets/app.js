@@ -122,53 +122,116 @@
     });
   }
 
-  /* ---------- 渲染更新日志 ---------- */
+  /* ---------- 渲染更新日志（按 1.3.x / 1.4.x / 2.0.x 分组折叠） ---------- */
+  function seriesOf(version) {
+    var m = /^(\d+)\.(\d+)/.exec(String(version || ""));
+    return m ? m[1] + "." + m[2] : "其他";
+  }
+
+  function buildLogRow(item) {
+    var row = document.createElement("div");
+    row.className = "log-row";
+
+    var ver = document.createElement("span");
+    ver.className = "log-ver";
+    var sq = document.createElement("span");
+    sq.className = "sq";
+    sq.textContent = "■";
+    ver.appendChild(sq);
+    ver.appendChild(document.createTextNode("v" + item.version));
+
+    /* 语言标志：2.x 起是 C# 重写版，之前是 Python 版本 */
+    var lang = document.createElement("span");
+    var isCs = parseInt(item.version, 10) >= 2;
+    lang.className = "log-lang";
+    lang.title = isCs ? "C# / .NET 8 重写版" : "Python 版本";
+    lang.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#ic-' + (isCs ? "cs" : "py") + '"/></svg>';
+    ver.appendChild(lang);
+
+    if (item.tag) {
+      var tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = item.tag;
+      ver.appendChild(tag);
+    }
+
+    var date = document.createElement("span");
+    date.className = "log-date";
+    date.textContent = item.date;
+
+    var ul = document.createElement("ul");
+    ul.className = "log-notes";
+    (item.notes || []).forEach(function (note) {
+      var li = document.createElement("li");
+      li.textContent = note;
+      ul.appendChild(li);
+    });
+
+    var meta = document.createElement("div");
+    meta.className = "log-meta";
+    meta.appendChild(ver);
+    meta.appendChild(date);
+
+    row.appendChild(meta);
+    row.appendChild(ul);
+    return row;
+  }
+
   function renderTimeline() {
     var box = $("#timeline");
     box.innerHTML = "";
+
+    var groups = [];
     (R.history || []).forEach(function (item) {
-      var row = document.createElement("div");
-      row.className = "log-row reveal";
-
-      var ver = document.createElement("span");
-      ver.className = "log-ver";
-      var sq = document.createElement("span");
-      sq.className = "sq";
-      sq.textContent = "■";
-      ver.appendChild(sq);
-      ver.appendChild(document.createTextNode("v" + item.version));
-
-      /* 语言标志：2.x 起是 C# 重写版，之前是 Python 版本 */
-      var lang = document.createElement("span");
-      var isCs = parseInt(item.version, 10) >= 2;
-      lang.className = "log-lang";
-      lang.title = isCs ? "C# / .NET 8 重写版" : "Python 版本";
-      lang.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#ic-' + (isCs ? "cs" : "py") + '"/></svg>';
-      ver.appendChild(lang);
-
-      if (item.tag) {
-        var tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = item.tag;
-        ver.appendChild(tag);
+      var key = seriesOf(item.version);
+      var last = groups[groups.length - 1];
+      if (!last || last.key !== key) {
+        last = { key: key, items: [] };
+        groups.push(last);
       }
+      last.items.push(item);
+    });
 
-      var date = document.createElement("span");
-      date.className = "log-date";
-      date.textContent = item.date;
+    groups.forEach(function (group, index) {
+      var open = index === 0;
+      var section = document.createElement("section");
+      section.className = "log-group";
+      section.dataset.open = open ? "true" : "false";
 
-      var ul = document.createElement("ul");
-      ul.className = "log-notes";
-      (item.notes || []).forEach(function (note) {
-        var li = document.createElement("li");
-        li.textContent = note;
-        ul.appendChild(li);
+      var newest = group.items[0].date || "";
+      var oldest = group.items[group.items.length - 1].date || "";
+      var span = groups.length && newest === oldest ? newest : oldest + " — " + newest;
+
+      var head = document.createElement("button");
+      head.type = "button";
+      head.className = "log-head";
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+      head.innerHTML =
+        '<span class="log-series"><span class="sq">■</span>' + group.key + '</span>' +
+        '<span class="log-range">' + span + '</span>' +
+        '<span class="log-count">' + group.items.length + ' 个版本</span>' +
+        '<span class="log-chev"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M4 6.6 8 10.4l4-3.8"/></svg></span>';
+
+      var body = document.createElement("div");
+      body.className = "log-body";
+      var inner = document.createElement("div");
+      inner.className = "log-body-inner";
+      group.items.forEach(function (item) {
+        inner.appendChild(buildLogRow(item));
+      });
+      body.appendChild(inner);
+
+      head.addEventListener("click", function () {
+        var isOpen = section.dataset.open === "true";
+        section.dataset.open = isOpen ? "false" : "true";
+        head.setAttribute("aria-expanded", isOpen ? "false" : "true");
       });
 
-      row.appendChild(ver);
-      row.appendChild(date);
-      row.appendChild(ul);
-      box.appendChild(row);
+      section.appendChild(head);
+      section.appendChild(body);
+      box.appendChild(section);
     });
   }
 
