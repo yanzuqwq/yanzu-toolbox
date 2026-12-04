@@ -746,6 +746,47 @@
     return { start: start, supported: supported };
   })();
 
+  /* ---------- 常见问题：手风琴 + 指针高光 ---------- */
+  function bindFaq() {
+    var items = Array.prototype.slice.call(document.querySelectorAll(".faq-item"));
+    if (!items.length) return;
+
+    function setOpen(item, open) {
+      var btn = item.querySelector(".faq-q");
+      var panel = item.querySelector(".faq-a");
+      if (!btn || !panel) return;
+      item.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      panel.inert = !open;
+      if (open) panel.removeAttribute("aria-hidden");
+      else panel.setAttribute("aria-hidden", "true");
+    }
+
+    items.forEach(function (item) {
+      var btn = item.querySelector(".faq-q");
+      if (!btn) return;
+      setOpen(item, item.classList.contains("open"));
+
+      btn.addEventListener("click", function () {
+        var willOpen = !item.classList.contains("open");
+        items.forEach(function (other) {
+          if (other !== item && other.classList.contains("open")) setOpen(other, false);
+        });
+        setOpen(item, willOpen);
+      });
+
+      item.addEventListener("pointermove", function (e) {
+        var box = item.getBoundingClientRect();
+        item.style.setProperty("--mx", Math.round(e.clientX - box.left) + "px");
+        item.style.setProperty("--my", Math.round(e.clientY - box.top) + "px");
+      });
+      item.addEventListener("pointerleave", function () {
+        item.style.removeProperty("--mx");
+        item.style.removeProperty("--my");
+      });
+    });
+  }
+
   /* ---------- 启动 ---------- */
   renderRelease();
   renderTimeline();
@@ -754,6 +795,7 @@
   bindMockTilt();
   bindCardTilt();
   bindToTop();
+  bindFaq();
   bindReveal();      // 放在渲染之后，保证动态生成的元素也有动效
   $("#year").textContent = new Date().getFullYear();
 })();

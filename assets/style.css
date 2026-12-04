@@ -696,29 +696,75 @@ section[id] { scroll-margin-top: 64px; }
 .log-body-inner .log-date { padding-top: 0; }
 
 /* ---------- FAQ ---------- */
-.faq-list { max-width: 900px; margin: 0 auto; padding: 40px 48px 70px; display: flex; flex-direction: column; gap: 14px; }
+.faq-list { max-width: 900px; margin: 0 auto; padding: 40px 48px 70px; display: flex; flex-direction: column; gap: 12px; }
 .faq-item {
+  position: relative;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
-  transition: border-color 0.25s;
+  transition: border-color 0.28s var(--ease), box-shadow 0.3s var(--ease), background-color 0.28s var(--ease);
 }
-.faq-item:hover, .faq-item[open] { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
-.faq-item summary {
-  list-style: none; cursor: pointer;
-  display: flex; align-items: center; justify-content: space-between; gap: 18px;
-  padding: 20px 24px;
-  font-size: 15.5px; font-weight: 600;
+.faq-item::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(230px circle at var(--mx, 50%) var(--my, 0%),
+              color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%);
+  opacity: 0; transition: opacity 0.34s var(--ease);
 }
-.faq-item summary::-webkit-details-marker { display: none; }
-.faq-item summary::after {
-  content: "+"; font-family: var(--mono); font-size: 20px; font-weight: 400;
-  color: var(--accent); transition: transform 0.3s var(--ease);
+.faq-item:hover::before { opacity: 1; }
+.faq-item:hover {
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+  box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.6);
 }
-.faq-item[open] summary::after { transform: rotate(45deg); }
-.faq-item p { padding: 0 24px 22px; color: var(--text-dim); font-size: 14px; }
+.faq-item.open {
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+  background: color-mix(in srgb, var(--card) 90%, var(--accent));
+}
+[data-theme="light"] .faq-item:hover { box-shadow: 0 14px 30px -24px rgba(16, 21, 28, 0.45); }
+[data-theme="light"] .faq-item.open { background: #fff; }
+
+.faq-q {
+  position: relative; z-index: 1;
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 19px 22px;
+  background: none; border: 0; text-align: left; cursor: pointer;
+  font-family: inherit; font-size: 15.5px; font-weight: 600; color: var(--text);
+  transition: color 0.24s var(--ease);
+}
+.faq-q:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: var(--radius); }
+.faq-q:active { transform: scale(0.997); }
+.faq-mark {
+  flex: none; width: 26px; height: 26px; border-radius: 9px;
+  display: grid; place-items: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  transition: background-color 0.28s var(--ease), color 0.28s var(--ease);
+}
+.faq-mark svg {
+  width: 13px; height: 13px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round;
+  transition: transform 0.46s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.faq-item:hover .faq-mark { background: color-mix(in srgb, var(--accent) 17%, transparent); }
+.faq-item.open .faq-mark { background: var(--accent); color: var(--accent-ink); }
+.faq-item.open .faq-mark svg { transform: rotate(45deg); }
+
+.faq-a { position: relative; z-index: 1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.44s cubic-bezier(0.16, 1, 0.3, 1); }
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+.faq-a-inner { overflow: hidden; }
+.faq-a p {
+  margin: 0; padding: 0 22px 20px; color: var(--text-dim);
+  font-size: 14px; line-height: 1.78;
+  opacity: 0; transform: translateY(-6px);
+  transition: opacity 0.3s var(--ease), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.faq-item.open .faq-a p { opacity: 1; transform: none; transition-delay: 0.07s, 0.07s; }
 .faq-item code { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-a, .faq-a p, .faq-mark, .faq-mark svg, .faq-item, .faq-q { transition: none !important; }
+  .faq-item.open .faq-a p { transform: none; }
+}
 
 /* ---------- 页脚 ---------- */
 .footer { border-top: 1px solid var(--border); }

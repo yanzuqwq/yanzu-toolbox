@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/arcs-favicon.png">
 <link rel="preload" as="image" href="assets/arcs-icon.webp">
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=2.0.2-13">
+<link rel="stylesheet" href="assets/style.css?v=2.0.2-14">
 </head>
 <body id="top">
   <!-- 图标精灵：进程磁贴与更新日志的语言标志 -->
@@ -342,30 +342,60 @@
   </div>
 
   <div class="faq-list">
-    <details class="faq-item reveal">
-      <summary>运行需要管理员权限吗？</summary>
-      <p>改显卡名、CPU 亲和性、电源方案这些核心功能需要管理员权限。非管理员启动时会自动 UAC 提权重启，标题栏徽章实时显示当前权限状态。</p>
-    </details>
-    <details class="faq-item reveal">
-      <summary>显卡名称修改安全吗？会不会损坏系统？</summary>
-      <p>只改注册表里的显示名称（DeviceDesc），不动驱动、不碰系统文件，修改前会自动把原值记入「改动台账」，随时可以一键恢复。任务管理器 / 设备管理器里的显示名需重启后完全生效。</p>
-    </details>
-    <details class="faq-item reveal">
-      <summary>网络加速改了系统设置，能还原吗？</summary>
-      <p>可以。打开「改动台账」页，程序做过的全部持久改动都在台账里：DNS、Nagle、网卡省电、显卡名、启动项……支持单条还原或一键全部还原，原本不存在的值还原时直接删除，并自动回读校验。</p>
-    </details>
-    <details class="faq-item reveal">
-      <summary>从 1.4.x 升级到 2.0，要重新配置吗？</summary>
-      <p>不需要。2.0 沿用 1.x 的数据格式，分组、调度规则、显示档位与改动台账都会原样读取，直接把 EXE 覆盖掉即可，用户数据目录不用动。</p>
-    </details>
-    <details class="faq-item reveal">
-      <summary>用这类工具会被游戏封号吗？</summary>
-      <p>工具箱用于系统与调度设置，不代表获得游戏厂商认可。请遵守游戏及反作弊规则；受保护进程可能拒绝操作，不保证所有程序可绑定、性能提升或零封禁风险。</p>
-    </details>
-    <details class="faq-item reveal">
-      <summary>系统要求和安装方式？</summary>
-      <p>Windows 10 1809 及以上 / Windows 11（64 位）。单文件 21.5 MB，下载即用，无需安装；首次启动会自动请求管理员权限，属正常行为。</p>
-    </details>
+    <div class="faq-item reveal">
+      <button class="faq-q" type="button" id="faq-q-1" aria-expanded="false" aria-controls="faq-a-1">
+        <span>运行需要管理员权限吗？</span>
+        <span class="faq-mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.4v9.2M3.4 8h9.2"/></svg></span>
+      </button>
+      <div class="faq-a" id="faq-a-1" role="region" aria-labelledby="faq-q-1" aria-hidden="true" inert>
+        <div class="faq-a-inner"><p>改显卡名、CPU 亲和性、电源方案这些核心功能需要管理员权限。非管理员启动时会自动 UAC 提权重启，标题栏徽章实时显示当前权限状态。</p></div>
+      </div>
+    </div>
+<div class="faq-item reveal">
+      <button class="faq-q" type="button" id="faq-q-2" aria-expanded="false" aria-controls="faq-a-2">
+        <span>显卡名称修改安全吗？会不会损坏系统？</span>
+        <span class="faq-mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.4v9.2M3.4 8h9.2"/></svg></span>
+      </button>
+      <div class="faq-a" id="faq-a-2" role="region" aria-labelledby="faq-q-2" aria-hidden="true" inert>
+        <div class="faq-a-inner"><p>只改注册表里的显示名称（DeviceDesc），不动驱动、不碰系统文件，修改前会自动把原值记入「改动台账」，随时可以一键恢复。任务管理器 / 设备管理器里的显示名需重启后完全生效。</p></div>
+      </div>
+    </div>
+<div class="faq-item reveal">
+      <button class="faq-q" type="button" id="faq-q-3" aria-expanded="false" aria-controls="faq-a-3">
+        <span>网络加速改了系统设置，能还原吗？</span>
+        <span class="faq-mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.4v9.2M3.4 8h9.2"/></svg></span>
+      </button>
+      <div class="faq-a" id="faq-a-3" role="region" aria-labelledby="faq-q-3" aria-hidden="true" inert>
+        <div class="faq-a-inner"><p>可以。打开「改动台账」页，程序做过的全部持久改动都在台账里：DNS、Nagle、网卡省电、显卡名、启动项……支持单条还原或一键全部还原，原本不存在的值还原时直接删除，并自动回读校验。</p></div>
+      </div>
+    </div>
+<div class="faq-item reveal">
+      <button class="faq-q" type="button" id="faq-q-4" aria-expanded="false" aria-controls="faq-a-4">
+        <span>从 1.4.x 升级到 2.0，要重新配置吗？</span>
+        <span class="faq-mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.4v9.2M3.4 8h9.2"/></svg></span>
+      </button>
+      <div class="faq-a" id="faq-a-4" role="region" aria-labelledby="faq-q-4" aria-hidden="true" inert>
+        <div class="faq-a-inner"><p>不需要。2.0 沿用 1.x 的数据格式，分组、调度规则、显示档位与改动台账都会原样读取，直接把 EXE 覆盖掉即可，用户数据目录不用动。</p></div>
+      </div>
+    </div>
+<div class="faq-item reveal">
+      <button class="faq-q" type="button" id="faq-q-5" aria-expanded="false" aria-controls="faq-a-5">
+        <span>用这类工具会被游戏封号吗？</span>
+        <span class="faq-mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.4v9.2M3.4 8h9.2"/></svg></span>
+      </button>
+      <div class="faq-a" id="faq-a-5" role="region" aria-labelledby="faq-q-5" aria-hidden="true" inert>
+        <div class="faq-a-inner"><p>工具箱用于系统与调度设置，不代表获得游戏厂商认可。请遵守游戏及反作弊规则；受保护进程可能拒绝操作，不保证所有程序可绑定、性能提升或零封禁风险。</p></div>
+      </div>
+    </div>
+<div class="faq-item reveal">
+      <button class="faq-q" type="button" id="faq-q-6" aria-expanded="false" aria-controls="faq-a-6">
+        <span>系统要求和安装方式？</span>
+        <span class="faq-mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.4v9.2M3.4 8h9.2"/></svg></span>
+      </button>
+      <div class="faq-a" id="faq-a-6" role="region" aria-labelledby="faq-q-6" aria-hidden="true" inert>
+        <div class="faq-a-inner"><p>Windows 10 1809 及以上 / Windows 11（64 位）。单文件 21.5 MB，下载即用，无需安装；首次启动会自动请求管理员权限，属正常行为。</p></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -402,7 +432,7 @@
   </span>
 </div>
 
-<script src="assets/releases.js?v=2.0.2-13"></script>
-<script src="assets/app.js?v=2.0.2-13"></script>
+<script src="assets/releases.js?v=2.0.2-14"></script>
+<script src="assets/app.js?v=2.0.2-14"></script>
 </body>
 </html>
