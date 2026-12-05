@@ -1308,6 +1308,7 @@ section[id] { scroll-margin-top: 78px; }
 }
 .chat-head-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .chat-head-text strong { font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+.chat-head-row { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .chat-sub { font-size: 11.5px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat-close {
   display: inline-flex; align-items: center; justify-content: center;
@@ -1419,6 +1420,65 @@ section[id] { scroll-margin-top: 78px; }
 .chat-item.is-failed .chat-text { color: #e88; }
 
 .chat-form { border-top: 1px solid var(--border); padding: 11px 12px 10px; }
+
+/* --- 管理员身份 --- */
+.chat-admin-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  cursor: pointer;
+  transition: background .18s, border-color .18s;
+}
+.chat-admin-chip[hidden] { display: none; }
+.chat-admin-chip:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.chat-admin-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chat-tag.is-admin {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  background: var(--accent-soft);
+}
+.chat-admin { display: flex; gap: 6px; margin-bottom: 8px; }
+.chat-admin[hidden] { display: none; }
+.chat-admin input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: var(--bg-raise);
+  color: var(--text);
+  font-size: 12px;
+  font-family: inherit;
+}
+.chat-admin input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.chat-admin button {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  transition: background .18s, opacity .18s;
+}
+.chat-admin-ok { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.chat-admin-ok:hover { opacity: .9; }
+.chat-admin-cancel { background: transparent; color: var(--text-dim); }
 .chat-meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .chat-name {
   width: 100px; height: 30px; padding: 0 10px;

@@ -887,7 +887,13 @@
       intro.hidden = list.querySelectorAll(".chat-item").length >= 3;
     }
 
-    var NAME_KEY = "yz-chat-name", SEEN_KEY = "yz-chat-seen";
+    var NAME_KEY = "yz-chat-name", SEEN_KEY = "yz-chat-seen", ADMIN_KEY = "yz-chat-admin";
+    var adminToken = recall(ADMIN_KEY) || "";
+    function adminHeaders(extra) {
+      var h = extra || {};
+      if (adminToken) h["X-Chat-Admin"] = adminToken;
+      return h;
+    }
     var lastId = 0, timer = null, idleTimer = null, busy = false, kind = "chat", loaded = false;
 
     function remember(key, value) {
@@ -920,6 +926,99 @@
         });
       });
     }
+
+    var headTitle = panel.querySelector(".chat-head-text strong");
+    var subEl = panel.querySelector(".chat-sub");
+    var chip = document.createElement("span");
+    chip.className = "chat-admin-chip";
+    chip.textContent = "管理员";
+    chip.setAttribute("role", "button");
+    chip.setAttribute("tabindex", "0");
+    chip.title = "点一下退出管理员身份";
+    if (headTitle && headTitle.parentNode) {
+      var headRow = document.createElement("span");
+      headRow.className = "chat-head-row";
+      headTitle.parentNode.insertBefore(headRow, headTitle);
+      headRow.appendChild(headTitle);
+      headRow.appendChild(chip);
+    }
+
+    var adminRow = document.createElement("div");
+    adminRow.className = "chat-admin";
+    adminRow.hidden = true;
+    adminRow.innerHTML = '<input type="password" id="chat-admin-token" placeholder="管理员口令" autocomplete="off" spellcheck="false" aria-label="管理员口令">' +
+      '<button type="button" class="chat-admin-ok" id="chat-admin-ok">启用</button>' +
+      '<button type="button" class="chat-admin-cancel" id="chat-admin-cancel">取消</button>';
+    form.insertBefore(adminRow, form.firstChild);
+    var adminInput = adminRow.querySelector("#chat-admin-token");
+
+    function applyAdminUI() {
+      var on = !!adminToken;
+      chip.hidden = !on;
+      if (subEl) subEl.textContent = on ? "管理员身份 · 所有人可见" : "所有人可见 · 也能提反馈";
+    }
+
+    function verifyAdmin(token, silent) {
+      return fetch(API.replace("/api/messages", "/api/session"), { headers: adminHeaders(), cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.admin) { adminToken = token; remember(ADMIN_KEY, token); applyAdminUI(); return true; }
+          adminToken = "";
+          try { window.localStorage.removeItem(ADMIN_KEY); } catch (e) {}
+          applyAdminUI();
+          return false;
+        })
+        .catch(function () { return false; });
+    }
+
+    function hideAdminRow() {
+      adminRow.hidden = true;
+      if (adminInput) adminInput.value = "";
+    }
+
+    adminToken = recall(ADMIN_KEY) || adminToken;
+    applyAdminUI();
+    if (adminToken) verifyAdmin(adminToken, true);
+
+    var titleClicks = 0, titleTimer = null;
+    if (headTitle) {
+      headTitle.style.cursor = "default";
+      headTitle.addEventListener("click", function () {
+        titleClicks += 1;
+        window.clearTimeout(titleTimer);
+        titleTimer = window.setTimeout(function () { titleClicks = 0; }, 2500);
+        if (titleClicks >= 5) {
+          titleClicks = 0;
+          adminRow.hidden = false;
+          if (adminInput) { adminInput.value = ""; adminInput.focus(); }
+        }
+      });
+    }
+    $("#chat-admin-cancel").addEventListener("click", hideAdminRow);
+    $("#chat-admin-ok").addEventListener("click", function () {
+      var t = (adminInput.value || "").trim();
+      if (!t) { adminInput.focus(); return; }
+      adminToken = t;
+      verifyAdmin(t, false).then(function (ok) {
+        if (ok) {
+          hideAdminRow();
+          setHint("管理员已启用，之后的消息会带管理员标记", false);
+        } else {
+          setHint("口令不对，再试一次", true);
+          adminInput.select();
+        }
+      });
+    });
+    adminInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); $("#chat-admin-ok").click(); }
+    });
+    chip.addEventListener("click", function () {
+      if (!adminToken) return;
+      adminToken = "";
+      try { window.localStorage.removeItem(ADMIN_KEY); } catch (e) {}
+      applyAdminUI();
+      setHint("已退出管理员身份", false);
+    });
 
     function relTime(ts) {
       var diff = Math.max(0, Date.now() - ts);
@@ -960,6 +1059,12 @@
       time.className = "chat-time";
       time.textContent = relTime(m.at || Date.now());
       top.appendChild(nick);
+      if (m.admin) {
+        var adm = document.createElement("span");
+        adm.className = "chat-tag is-admin";
+        adm.textContent = "管理员";
+        top.appendChild(adm);
+      }
       if (m.kind === "feedback") {
         var tag = document.createElement("span");
         tag.className = "chat-tag";
@@ -1014,7 +1119,7 @@
     }
 
     function loadAll() {
-      fetch(API + "?limit=80", { cache: "no-store" })
+      fetch(API + "?limit=80", { cache: "no-store", headers: adminHeaders() })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (!data || !data.messages) throw new Error("bad");
@@ -1034,7 +1139,7 @@
 
     function poll() {
       if (!loaded) return;
-      fetch(API + "?since=" + lastId + "&limit=100", { cache: "no-store" })
+      fetch(API + "?since=" + lastId + "&limit=100", { cache: "no-store", headers: adminHeaders() })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (!data || !data.messages || !data.messages.length) return;
@@ -1142,7 +1247,7 @@
 
       fetch(API, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: adminHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ name: pending.name, text: text, kind: kind })
       })
         .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
