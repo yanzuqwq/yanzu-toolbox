@@ -895,7 +895,7 @@
     nameInput.value = recall(NAME_KEY) || ("访客" + String(Math.floor(1000 + Math.random() * 9000)));
     remember(NAME_KEY, nameInput.value);
     nameInput.addEventListener("change", function () {
-      nameInput.value = (nameInput.value || "").trim().slice(0, 24) || "访客";
+      nameInput.value = (nameInput.value || "").trim().slice(0, 20) || "访客";
       remember(NAME_KEY, nameInput.value);
     });
 
@@ -1060,11 +1060,11 @@
 
     function autoGrow() {
       input.style.height = "auto";
-      input.style.height = Math.min(input.scrollHeight, 108) + "px";
+      input.style.height = Math.min(input.scrollHeight, 148) + "px";
     }
     input.addEventListener("input", function () {
       autoGrow();
-      if (counter) counter.textContent = input.value.length + "/500";
+      if (counter) counter.textContent = input.value.length + "/" + input.maxLength;
     });
     input.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
@@ -1106,7 +1106,7 @@
           if (!list.querySelector('.chat-item[data-id="' + m.id + '"]')) append(m, false, true);
           input.value = "";
           autoGrow();
-          if (counter) counter.textContent = "0/500";
+          if (counter) counter.textContent = "0/" + input.maxLength;
           setHint("发送后所有人可见，请勿填写隐私信息", false);
         })
         .catch(function () {

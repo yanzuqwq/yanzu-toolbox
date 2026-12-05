@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/arcs-favicon.png">
 <link rel="preload" as="image" href="assets/arcs-icon.webp">
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=2.0.2-19">
+<link rel="stylesheet" href="assets/style.css?v=2.0.2-20">
 </head>
 <body id="top">
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -453,21 +453,21 @@
 
   <form class="chat-form" id="chat-form" novalidate>
     <div class="chat-meta-row">
-      <input class="chat-name" id="chat-name" type="text" maxlength="24" placeholder="昵称" autocomplete="nickname" aria-label="昵称">
+      <input class="chat-name" id="chat-name" type="text" maxlength="20" placeholder="昵称" autocomplete="nickname" aria-label="昵称">
       <div class="chat-kinds" role="radiogroup" aria-label="消息类型">
         <button class="chat-kind is-on" type="button" role="radio" aria-checked="true" data-kind="chat">聊天</button>
         <button class="chat-kind" type="button" role="radio" aria-checked="false" data-kind="feedback">反馈</button>
       </div>
     </div>
     <div class="chat-compose">
-      <textarea id="chat-text" rows="1" maxlength="500" placeholder="说点什么…" aria-label="消息内容"></textarea>
+      <textarea id="chat-text" rows="1" maxlength="200" placeholder="说点什么…" aria-label="消息内容"></textarea>
       <button class="chat-send" id="chat-send" type="submit" aria-label="发送">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h13M12 5.5l6.5 6.5L12 18.5"/></svg>
       </button>
     </div>
     <div class="chat-foot">
       <span id="chat-hint">发送后所有人可见，请勿填写隐私信息</span>
-      <span id="chat-count">0/500</span>
+      <span id="chat-count">0/200</span>
     </div>
   </form>
 </section>
@@ -486,7 +486,7 @@
   </span>
 </div>
 
-<script src="assets/releases.js?v=2.0.2-19"></script>
-<script src="assets/app.js?v=2.0.2-19"></script>
+<script src="assets/releases.js?v=2.0.2-20"></script>
+<script src="assets/app.js?v=2.0.2-20"></script>
 </body>
 </html>
