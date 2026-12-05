@@ -879,11 +879,16 @@
     var launcher = $("#chat-launcher"), panel = $("#chat-panel"), list = $("#chat-list"),
         form = $("#chat-form"), input = $("#chat-text"), nameInput = $("#chat-name"),
         sendBtn = $("#chat-send"), hint = $("#chat-hint"), counter = $("#chat-count"),
-        empty = $("#chat-empty");
+        empty = $("#chat-empty"), dot = $("#chat-launcher-dot");
     if (!launcher || !panel || !list) return;
+    var intro = $("#chat-intro");
+    function syncIntro() {
+      if (!intro) return;
+      intro.hidden = list.querySelectorAll(".chat-item").length >= 3;
+    }
 
-    var lastId = 0, timer = null, busy = false, kind = "chat", loaded = false;
-    var NAME_KEY = "yz-chat-name";
+    var NAME_KEY = "yz-chat-name", SEEN_KEY = "yz-chat-seen";
+    var lastId = 0, timer = null, idleTimer = null, busy = false, kind = "chat", loaded = false;
 
     function remember(key, value) {
       try { window.localStorage.setItem(key, value); } catch (e) {}
@@ -892,12 +897,29 @@
       try { return window.localStorage.getItem(key) || ""; } catch (e) { return ""; }
     }
 
+    var seenId = Number(recall(SEEN_KEY) || 0) || 0;
     nameInput.value = recall(NAME_KEY) || ("访客" + String(Math.floor(1000 + Math.random() * 9000)));
     remember(NAME_KEY, nameInput.value);
     nameInput.addEventListener("change", function () {
       nameInput.value = (nameInput.value || "").trim().slice(0, 20) || "访客";
       remember(NAME_KEY, nameInput.value);
     });
+
+    /* 指针泛光：跟随鼠标在整块浮层上移动 */
+    var glowRaf = 0, glowEvent = null;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      panel.addEventListener("pointermove", function (e) {
+        if (e.pointerType && e.pointerType !== "mouse") return;
+        glowEvent = e;
+        if (glowRaf) return;
+        glowRaf = window.requestAnimationFrame(function () {
+          glowRaf = 0;
+          var b = panel.getBoundingClientRect();
+          panel.style.setProperty("--px", Math.round(glowEvent.clientX - b.left) + "px");
+          panel.style.setProperty("--py", Math.round(glowEvent.clientY - b.top) + "px");
+        });
+      });
+    }
 
     function relTime(ts) {
       var diff = Math.max(0, Date.now() - ts);
@@ -965,16 +987,24 @@
       if (force || nearBottom()) list.scrollTop = list.scrollHeight;
     }
 
+    function markSeen(id) {
+      if (!id) return;
+      seenId = Math.max(seenId, id);
+      remember(SEEN_KEY, String(seenId));
+      if (dot) dot.hidden = true;
+    }
+
     function append(m, pending, force) {
       if (empty) empty.hidden = true;
       list.appendChild(makeItem(m, pending));
       if (m.id) lastId = Math.max(lastId, m.id);
+      syncIntro();
       scrollDown(force);
     }
 
-    function render(list_) {
-      list_.forEach(function (m) { append(m, false); });
-      if (list_.length) scrollDown(true);
+    function render(arr) {
+      arr.forEach(function (m) { append(m, false); });
+      if (arr.length) scrollDown(true);
     }
 
     function setHint(text, warn) {
@@ -992,7 +1022,9 @@
           lastId = 0;
           render(data.messages);
           if (!data.messages.length && empty) empty.hidden = false;
+          syncIntro();
           loaded = true;
+          markSeen(lastId);
           setHint("发送后所有人可见，请勿填写隐私信息", false);
         })
         .catch(function () {
@@ -1014,22 +1046,43 @@
             }
             append(m, false, stick);
           });
+          if (!panel.hidden) markSeen(lastId);
         })
         .catch(function () {});
+    }
+
+    /* 关闭状态下的新消息提醒（页面可见时每 35 秒看一眼） */
+    function checkUnread() {
+      if (!panel.hidden) return;
+      fetch(API + "?since=" + seenId + "&limit=1", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.messages && data.messages.length && dot) dot.hidden = false;
+        })
+        .catch(function () {});
+    }
+    function startIdle() {
+      if (idleTimer) return;
+      idleTimer = window.setInterval(function () {
+        if (document.visibilityState === "visible") checkUnread();
+      }, 35000);
     }
 
     function open() {
       panel.hidden = false;
       launcher.setAttribute("aria-expanded", "true");
+      if (dot) dot.hidden = true;
       if (!loaded) loadAll();
+      else if (lastId > seenId) markSeen(lastId);
       if (!timer) timer = setInterval(poll, 5000);
-      window.setTimeout(function () { input.focus(); }, 60);
+      window.setTimeout(function () { input.focus(); }, 80);
     }
 
     function close() {
       launcher.setAttribute("aria-expanded", "false");
       panel.classList.add("is-leaving");
       if (timer) { clearInterval(timer); timer = null; }
+      markSeen(lastId);
       window.setTimeout(function () {
         panel.classList.remove("is-leaving");
         panel.hidden = true;
@@ -1104,6 +1157,10 @@
           var m = res.data.message;
           optimistic.remove();
           if (!list.querySelector('.chat-item[data-id="' + m.id + '"]')) append(m, false, true);
+          markSeen(m.id);
+          sendBtn.classList.remove("is-sent");
+          void sendBtn.offsetWidth;
+          sendBtn.classList.add("is-sent");
           input.value = "";
           autoGrow();
           if (counter) counter.textContent = "0/" + input.maxLength;
@@ -1119,6 +1176,9 @@
           input.focus();
         });
     });
+
+    startIdle();
+    checkUnread();
   }
 
   /* ---------- 启动 ---------- */

@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/arcs-favicon.png">
 <link rel="preload" as="image" href="assets/arcs-icon.webp">
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=2.0.2-20">
+<link rel="stylesheet" href="assets/style.css?v=2.0.2-21">
 </head>
 <body id="top">
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -428,6 +428,7 @@
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.2c0 3.9-3.8 7-8.5 7-1 0-2-.14-2.9-.4L4 20.5l1.3-3.4c-1.1-1.2-1.8-2.9-1.8-4.9 0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/><path d="M8.6 12.2h.01M12 12.2h.01M15.4 12.2h.01"/></svg>
   </span>
   <span class="chat-launcher-label">聊天 · 反馈</span>
+  <span class="chat-launcher-dot" id="chat-launcher-dot" aria-hidden="true" hidden></span>
 </button>
 
 <section class="chat-panel" id="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
@@ -445,9 +446,20 @@
   </header>
 
   <div class="chat-list" id="chat-list" role="log" aria-live="polite" aria-relevant="additions">
+    <div class="chat-intro" id="chat-intro" hidden>
+      <span class="chat-intro-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 3.6 7.4v9.2L12 20.8l8.4-4.2V7.4z"/><path d="M3.9 7.6 12 12l8.1-4.4M12 12v8.6"/></svg>
+      </span>
+      <div class="chat-intro-text">
+        <strong>这是公开留言墙</strong>
+        <p>说说使用感受、遇到的问题或想要的功能，所有访客都能看到。</p>
+      </div>
+    </div>
     <div class="chat-empty" id="chat-empty">
-      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12.2c0 3.9-3.8 7-8.5 7-1 0-2-.14-2.9-.4L4 20.5l1.3-3.4c-1.1-1.2-1.8-2.9-1.8-4.9 0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/></svg>
-      <p>还没人说话，来打个招呼吧。</p>
+      <span class="chat-empty-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.2c0 3.9-3.8 7-8.5 7-1 0-2-.14-2.9-.4L4 20.5l1.3-3.4c-1.1-1.2-1.8-2.9-1.8-4.9 0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/></svg>
+      </span>
+      <p>还没人说话，来打个招呼吧。<br><span>发消息或提反馈，所有访客都能看到。</span></p>
     </div>
   </div>
 
@@ -486,7 +498,7 @@
   </span>
 </div>
 
-<script src="assets/releases.js?v=2.0.2-20"></script>
-<script src="assets/app.js?v=2.0.2-20"></script>
+<script src="assets/releases.js?v=2.0.2-21"></script>
+<script src="assets/app.js?v=2.0.2-21"></script>
 </body>
 </html>
