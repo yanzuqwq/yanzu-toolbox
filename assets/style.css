@@ -1251,13 +1251,13 @@ section[id] { scroll-margin-top: 78px; }
   z-index: 0;
   pointer-events: none;
   border-radius: inherit;
-  background: radial-gradient(240px circle at var(--px, 50%) var(--py, -20%),
-              color-mix(in srgb, var(--accent) 20%, transparent), transparent 64%);
+  background: radial-gradient(300px circle at var(--px, 50%) var(--py, -20%),
+              color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
   opacity: 0;
-  transition: opacity .3s ease;
+  transition: opacity .32s ease;
 }
 .chat-panel:hover::before,
-.chat-panel:focus-within::before { opacity: .85; }
+.chat-panel:focus-within::before { opacity: 1; }
 /* 顶部一道细高光 */
 .chat-panel::after {
   content: "";
