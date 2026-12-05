@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/arcs-favicon.png">
 <link rel="preload" as="image" href="assets/arcs-icon.webp">
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=2.0.2-18">
+<link rel="stylesheet" href="assets/style.css?v=2.0.2-19">
 </head>
 <body id="top">
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -422,6 +422,56 @@
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 14 12 7 19 14"/></svg>
 </button>
 
+<!-- 公开聊天 / 反馈 -->
+<button class="chat-launcher" id="chat-launcher" type="button" aria-expanded="false" aria-controls="chat-panel">
+  <span class="chat-launcher-ic" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.2c0 3.9-3.8 7-8.5 7-1 0-2-.14-2.9-.4L4 20.5l1.3-3.4c-1.1-1.2-1.8-2.9-1.8-4.9 0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/><path d="M8.6 12.2h.01M12 12.2h.01M15.4 12.2h.01"/></svg>
+  </span>
+  <span class="chat-launcher-label">聊天 · 反馈</span>
+</button>
+
+<section class="chat-panel" id="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
+  <header class="chat-head">
+    <div class="chat-head-main">
+      <span class="chat-live" aria-hidden="true"></span>
+      <div class="chat-head-text">
+        <strong id="chat-title">大家聊</strong>
+        <span class="chat-sub">所有人可见 · 也能提反馈</span>
+      </div>
+    </div>
+    <button class="chat-close" id="chat-close" type="button" aria-label="关闭聊天">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+
+  <div class="chat-list" id="chat-list" role="log" aria-live="polite" aria-relevant="additions">
+    <div class="chat-empty" id="chat-empty">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12.2c0 3.9-3.8 7-8.5 7-1 0-2-.14-2.9-.4L4 20.5l1.3-3.4c-1.1-1.2-1.8-2.9-1.8-4.9 0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/></svg>
+      <p>还没人说话，来打个招呼吧。</p>
+    </div>
+  </div>
+
+  <form class="chat-form" id="chat-form" novalidate>
+    <div class="chat-meta-row">
+      <input class="chat-name" id="chat-name" type="text" maxlength="24" placeholder="昵称" autocomplete="nickname" aria-label="昵称">
+      <div class="chat-kinds" role="radiogroup" aria-label="消息类型">
+        <button class="chat-kind is-on" type="button" role="radio" aria-checked="true" data-kind="chat">聊天</button>
+        <button class="chat-kind" type="button" role="radio" aria-checked="false" data-kind="feedback">反馈</button>
+      </div>
+    </div>
+    <div class="chat-compose">
+      <textarea id="chat-text" rows="1" maxlength="500" placeholder="说点什么…" aria-label="消息内容"></textarea>
+      <button class="chat-send" id="chat-send" type="submit" aria-label="发送">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h13M12 5.5l6.5 6.5L12 18.5"/></svg>
+      </button>
+    </div>
+    <div class="chat-foot">
+      <span id="chat-hint">发送后所有人可见，请勿填写隐私信息</span>
+      <span id="chat-count">0/500</span>
+    </div>
+  </form>
+</section>
+
 <!-- 轻提示 -->
 <div class="toast kind-info" id="toast" role="status" aria-live="polite">
   <span class="toast-badge" aria-hidden="true">
@@ -436,7 +486,7 @@
   </span>
 </div>
 
-<script src="assets/releases.js?v=2.0.2-18"></script>
-<script src="assets/app.js?v=2.0.2-18"></script>
+<script src="assets/releases.js?v=2.0.2-19"></script>
+<script src="assets/app.js?v=2.0.2-19"></script>
 </body>
 </html>

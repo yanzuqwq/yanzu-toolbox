@@ -873,6 +873,254 @@
     });
   }
 
+  /* ---------- 公开聊天 / 反馈 ---------- */
+  function bindChat() {
+    var API = "https://chat.yanzutoolbox.cn/api/messages";
+    var launcher = $("#chat-launcher"), panel = $("#chat-panel"), list = $("#chat-list"),
+        form = $("#chat-form"), input = $("#chat-text"), nameInput = $("#chat-name"),
+        sendBtn = $("#chat-send"), hint = $("#chat-hint"), counter = $("#chat-count"),
+        empty = $("#chat-empty");
+    if (!launcher || !panel || !list) return;
+
+    var lastId = 0, timer = null, busy = false, kind = "chat", loaded = false;
+    var NAME_KEY = "yz-chat-name";
+
+    function remember(key, value) {
+      try { window.localStorage.setItem(key, value); } catch (e) {}
+    }
+    function recall(key) {
+      try { return window.localStorage.getItem(key) || ""; } catch (e) { return ""; }
+    }
+
+    nameInput.value = recall(NAME_KEY) || ("访客" + String(Math.floor(1000 + Math.random() * 9000)));
+    remember(NAME_KEY, nameInput.value);
+    nameInput.addEventListener("change", function () {
+      nameInput.value = (nameInput.value || "").trim().slice(0, 24) || "访客";
+      remember(NAME_KEY, nameInput.value);
+    });
+
+    function relTime(ts) {
+      var diff = Math.max(0, Date.now() - ts);
+      if (diff < 60000) return "刚刚";
+      if (diff < 3600000) return Math.floor(diff / 60000) + " 分钟前";
+      var d = new Date(ts), now = new Date();
+      var hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      if (d.toDateString() === now.toDateString()) return hm;
+      if (now - d < 172800000) return "昨天 " + hm;
+      return (d.getMonth() + 1) + "-" + d.getDate() + " " + hm;
+    }
+
+    function hueOf(text) {
+      var h = 0;
+      for (var i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) % 360;
+      return h;
+    }
+
+    function makeItem(m, pending) {
+      var wrap = document.createElement("div");
+      wrap.className = "chat-item" + (pending ? " is-pending" : "");
+      wrap.dataset.id = m.id || "";
+
+      var av = document.createElement("span");
+      av.className = "chat-avatar";
+      av.textContent = (m.name || "访").trim().slice(0, 1).toUpperCase();
+      var hue = hueOf(m.name || "访客");
+      av.style.background = "linear-gradient(160deg, hsl(" + hue + " 62% 56%), hsl(" + ((hue + 24) % 360) + " 58% 44%))";
+
+      var body = document.createElement("div");
+      body.className = "chat-body";
+      var top = document.createElement("div");
+      top.className = "chat-top";
+      var nick = document.createElement("span");
+      nick.className = "chat-nick";
+      nick.textContent = m.name || "访客";
+      var time = document.createElement("span");
+      time.className = "chat-time";
+      time.textContent = relTime(m.at || Date.now());
+      top.appendChild(nick);
+      if (m.kind === "feedback") {
+        var tag = document.createElement("span");
+        tag.className = "chat-tag";
+        tag.textContent = "反馈";
+        top.appendChild(tag);
+      }
+      top.appendChild(time);
+
+      var txt = document.createElement("p");
+      txt.className = "chat-text";
+      txt.textContent = m.text || "";
+
+      body.appendChild(top);
+      body.appendChild(txt);
+      wrap.appendChild(av);
+      wrap.appendChild(body);
+      return wrap;
+    }
+
+    function nearBottom() {
+      return list.scrollHeight - list.scrollTop - list.clientHeight < 90;
+    }
+
+    function scrollDown(force) {
+      if (force || nearBottom()) list.scrollTop = list.scrollHeight;
+    }
+
+    function append(m, pending, force) {
+      if (empty) empty.hidden = true;
+      list.appendChild(makeItem(m, pending));
+      if (m.id) lastId = Math.max(lastId, m.id);
+      scrollDown(force);
+    }
+
+    function render(list_) {
+      list_.forEach(function (m) { append(m, false); });
+      if (list_.length) scrollDown(true);
+    }
+
+    function setHint(text, warn) {
+      if (!hint) return;
+      hint.textContent = text;
+      hint.classList.toggle("is-warn", !!warn);
+    }
+
+    function loadAll() {
+      fetch(API + "?limit=80", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.messages) throw new Error("bad");
+          list.querySelectorAll(".chat-item").forEach(function (n) { n.remove(); });
+          lastId = 0;
+          render(data.messages);
+          if (!data.messages.length && empty) empty.hidden = false;
+          loaded = true;
+          setHint("发送后所有人可见，请勿填写隐私信息", false);
+        })
+        .catch(function () {
+          setHint("聊天服务连不上，稍后自动重试", true);
+        });
+    }
+
+    function poll() {
+      if (!loaded) return;
+      fetch(API + "?since=" + lastId + "&limit=100", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.messages || !data.messages.length) return;
+          var stick = nearBottom();
+          data.messages.forEach(function (m) {
+            if (list.querySelector('.chat-item[data-id="' + m.id + '"]')) {
+              lastId = Math.max(lastId, m.id);
+              return;
+            }
+            append(m, false, stick);
+          });
+        })
+        .catch(function () {});
+    }
+
+    function open() {
+      panel.hidden = false;
+      launcher.setAttribute("aria-expanded", "true");
+      if (!loaded) loadAll();
+      if (!timer) timer = setInterval(poll, 5000);
+      window.setTimeout(function () { input.focus(); }, 60);
+    }
+
+    function close() {
+      launcher.setAttribute("aria-expanded", "false");
+      panel.classList.add("is-leaving");
+      if (timer) { clearInterval(timer); timer = null; }
+      window.setTimeout(function () {
+        panel.classList.remove("is-leaving");
+        panel.hidden = true;
+        launcher.focus();
+      }, 220);
+    }
+
+    launcher.addEventListener("click", function () {
+      if (panel.hidden) open(); else close();
+    });
+    $("#chat-close").addEventListener("click", close);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !panel.hidden) close();
+    });
+
+    document.querySelectorAll(".chat-kind").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        kind = btn.dataset.kind === "feedback" ? "feedback" : "chat";
+        document.querySelectorAll(".chat-kind").forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-on", on);
+          b.setAttribute("aria-checked", on ? "true" : "false");
+        });
+        input.placeholder = kind === "feedback" ? "说说哪里不好用、想要什么功能…" : "说点什么…";
+        input.focus();
+      });
+    });
+
+    function autoGrow() {
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, 108) + "px";
+    }
+    input.addEventListener("input", function () {
+      autoGrow();
+      if (counter) counter.textContent = input.value.length + "/500";
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true }));
+      }
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var text = input.value.trim();
+      if (text.length < 2) { setHint("至少写两个字再发吧", true); return; }
+      busy = true;
+      sendBtn.disabled = true;
+      var pending = { id: "", name: nameInput.value.trim() || "访客", text: text, kind: kind, at: Date.now() };
+      var optimistic = makeItem(pending, true);
+      optimistic.dataset.pending = "1";
+      if (empty) empty.hidden = true;
+      list.appendChild(optimistic);
+      scrollDown(true);
+
+      fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: pending.name, text: text, kind: kind })
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data.message) {
+            optimistic.remove();
+            if (res.status === 429) setHint("发得有点快，等几秒再试", true);
+            else if (res.data.error === "duplicate") setHint("刚发过一样的，换个说法吧", true);
+            else setHint("没发出去，检查网络后再试", true);
+            return;
+          }
+          var m = res.data.message;
+          optimistic.remove();
+          if (!list.querySelector('.chat-item[data-id="' + m.id + '"]')) append(m, false, true);
+          input.value = "";
+          autoGrow();
+          if (counter) counter.textContent = "0/500";
+          setHint("发送后所有人可见，请勿填写隐私信息", false);
+        })
+        .catch(function () {
+          optimistic.remove();
+          setHint("没发出去，检查网络后再试", true);
+        })
+        .then(function () {
+          busy = false;
+          sendBtn.disabled = false;
+          input.focus();
+        });
+    });
+  }
+
   /* ---------- 启动 ---------- */
   renderRelease();
   renderTimeline();
@@ -886,6 +1134,7 @@
   bindNavSpy();
   bindSpotlight();
   bindMagnet();
+  bindChat();
   bindReveal();      // 放在渲染之后，保证动态生成的元素也有动效
   $("#year").textContent = new Date().getFullYear();
 })();
