@@ -1416,6 +1416,48 @@ section[id] { scroll-margin-top: 78px; }
   font-size: 13px; line-height: 1.66; color: var(--text);
   white-space: pre-wrap; word-break: break-word;
 }
+.chat-item { position: relative; }
+.chat-item.has-del .chat-body { padding-right: 26px; }
+.chat-del {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  height: 24px;
+  min-width: 24px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .16s ease, background .16s ease, color .16s ease, border-color .16s ease;
+}
+.chat-item:hover .chat-del,
+.chat-del:focus-visible { opacity: 1; }
+.chat-del:hover {
+  color: #e5484d;
+  background: color-mix(in srgb, #e5484d 14%, transparent);
+  border-color: color-mix(in srgb, #e5484d 30%, transparent);
+}
+.chat-del.is-ask {
+  opacity: 1;
+  width: auto;
+  padding: 0 8px;
+  font-size: 11px;
+  color: #e5484d;
+  border-color: color-mix(in srgb, #e5484d 40%, transparent);
+  background: color-mix(in srgb, #e5484d 12%, transparent);
+}
+.chat-del.is-ask svg { display: none; }
+.chat-del.is-ask::after { content: "确认删除"; }
+.chat-del:disabled { opacity: .5; cursor: default; }
+@media (hover: none) {
+  .chat-del { opacity: 1; }
+}
 .chat-item.is-pending { opacity: .55; }
 .chat-item.is-failed .chat-text { color: #e88; }
 

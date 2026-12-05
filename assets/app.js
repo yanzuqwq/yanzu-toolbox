@@ -1002,7 +1002,8 @@
       verifyAdmin(t, false).then(function (ok) {
         if (ok) {
           hideAdminRow();
-          setHint("管理员已启用，之后的消息会带管理员标记", false);
+          setHint("管理员已启用，可以长按消息右侧的删除按钮", false);
+          if (loaded) loadAll();
         } else {
           setHint("口令不对，再试一次", true);
           adminInput.select();
@@ -1018,6 +1019,7 @@
       try { window.localStorage.removeItem(ADMIN_KEY); } catch (e) {}
       applyAdminUI();
       setHint("已退出管理员身份", false);
+      if (loaded) loadAll();
     });
 
     function relTime(ts) {
@@ -1081,6 +1083,53 @@
       body.appendChild(txt);
       wrap.appendChild(av);
       wrap.appendChild(body);
+
+      if (adminToken) {
+        wrap.classList.add("has-del");
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "chat-del";
+        del.setAttribute("aria-label", "删除这条消息");
+        del.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5V4.8h5v1.7M6.6 6.5l.8 12h9.2l.8-12M10.2 9.7v5.4M13.8 9.7v5.4"/></svg>';
+        var asking = false, resetTimer = null;
+        del.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (!asking) {
+            asking = true;
+            del.classList.add("is-ask");
+            window.clearTimeout(resetTimer);
+            resetTimer = window.setTimeout(function () {
+              asking = false;
+              del.classList.remove("is-ask");
+            }, 3000);
+            return;
+          }
+          window.clearTimeout(resetTimer);
+          var id = m.id;
+          if (!id) return;
+          del.disabled = true;
+          fetch(API + "/" + id, { method: "DELETE", headers: adminHeaders() })
+            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+            .then(function (res) {
+              if (!res.ok) {
+                del.disabled = false;
+                asking = false;
+                del.classList.remove("is-ask");
+                setHint(res.d.error === "auth_locked" ? "试太多次被锁了，过一会儿再删" : "删不掉，检查管理员口令", true);
+                return;
+              }
+              wrap.remove();
+              syncIntro();
+              if (!list.querySelector(".chat-item") && empty) empty.hidden = false;
+              setHint("已删除这条消息", false);
+            })
+            .catch(function () {
+              del.disabled = false;
+              setHint("网络不通，没删掉", true);
+            });
+        });
+        wrap.appendChild(del);
+      }
       return wrap;
     }
 
