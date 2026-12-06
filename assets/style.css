@@ -236,6 +236,158 @@ a { color: inherit; }
 
 .hero-actions { margin-top: 36px; display: flex; gap: 14px; flex-wrap: wrap; }
 
+/* ---------- 通用弹层（聊天 / 下载共用） ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 3vw, 40px);
+  background: color-mix(in srgb, #05080d 46%, transparent);
+  -webkit-backdrop-filter: blur(7px) saturate(1.05);
+  backdrop-filter: blur(7px) saturate(1.05);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+}
+.modal.is-open { opacity: 1; pointer-events: auto; }
+
+.modal-card {
+  width: min(100%, 960px);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: 0 40px 90px -32px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.24);
+  transform: translateY(14px) scale(0.985);
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.modal.is-open .modal-card { transform: none; }
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card-2) 55%, var(--card));
+}
+.modal-head .modal-ic {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.modal-head .modal-ic svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.modal-titles { flex: 1 1 auto; min-width: 0; }
+.modal-title { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.01em; }
+.modal-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--text-dim); }
+
+.modal-x {
+  margin-left: auto;
+  width: 30px; height: 30px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  position: relative;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.modal-x::before, .modal-x::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 13px; height: 1.6px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.modal-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.modal-x:hover { color: var(--text); background: var(--hover); border-color: var(--border); }
+
+.modal-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+}
+.modal-foot {
+  padding: 13px 18px;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 10px; justify-content: flex-end;
+  background: color-mix(in srgb, var(--card-2) 50%, var(--card));
+}
+.modal-body > :first-child { margin-top: 0; }
+.modal-body > :last-child { margin-bottom: 0; }
+
+[data-theme="light"] .modal { background: rgba(16, 21, 28, 0.42); }
+[data-theme="light"] .modal-card { box-shadow: 0 30px 70px -28px rgba(16, 21, 28, 0.45), 0 2px 6px rgba(16, 21, 28, 0.10); }
+
+@media (prefers-reduced-motion: reduce) {
+  .modal, .modal-card { transition: none !important; }
+}
+@media (max-width: 640px) {
+  .modal { padding: 12px; align-items: flex-end; }
+  .modal-card { border-radius: 20px; max-height: calc(100dvh - 24px); }
+}
+
+/* ---------- 聊天弹窗（复用通用弹层） ---------- */
+.modal-chat .modal-card {
+  width: min(100%, 720px);
+  height: min(74vh, 620px);
+  min-height: 400px;
+}
+.modal-chat .modal-body {
+  padding: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.chat-panel.in-modal {
+  position: static;
+  inset: auto;
+  width: auto;
+  max-height: none;
+  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.chat-panel.in-modal .chat-head { display: none; }
+.chat-panel.in-modal .chat-intro { margin-bottom: 4px; }
+.chat-panel.in-modal .chat-list { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 14px; }
+.chat-panel.in-modal .chat-form { flex: 0 0 auto; padding-bottom: 14px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--card-2) 26%, transparent); }
+.chat-panel.in-modal.is-leaving { animation: none; }
+
+@media (max-width: 640px) {
+  .modal { padding: 10px; align-items: flex-end; }
+  .modal-chat .modal-card { height: min(78dvh, 620px); max-height: none; min-height: 0; }
+  .chat-panel.in-modal .chat-foot { padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+}
+
 .hero-meta {
   margin-top: 34px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   color: var(--text-dim);

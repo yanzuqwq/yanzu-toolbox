@@ -956,6 +956,10 @@
       var on = !!adminToken;
       chip.hidden = !on;
       if (subEl) subEl.textContent = on ? "管理员身份 · 所有人可见" : "所有人可见 · 也能提反馈";
+      if (modal) {
+        var ms = modal.el.querySelector(".modal-sub");
+        if (ms) ms.textContent = on ? "管理员身份 · 所有访客可见" : "公开留言板 · 所有访客可见";
+      }
     }
 
     function verifyAdmin(token, silent) {
@@ -1222,35 +1226,67 @@
       }, 35000);
     }
 
-    function open() {
+    var modal = null;
+    function ensureModal() {
+      if (modal || !window.Modal) return modal;
+      modal = window.Modal.create({
+        cls: "modal-chat",
+        title: "大家聊",
+        sub: "公开留言板 · 所有访客可见",
+        icon: '<svg viewBox="0 0 24 24"><path d="M20.5 12.2c0 3.9-3.8 7-8.5 7-1 0-2-.14-2.9-.4L4 20.5l1.3-3.4c-1.1-1.2-1.8-2.9-1.8-4.9 0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/><path d="M8.6 12.2h.01M12 12.2h.01M15.4 12.2h.01"/></svg>',
+        onClose: function () { afterClose(); }
+      });
+      if (!modal) return null;
+      var mTitle = modal.el.querySelector(".modal-title");
+      if (mTitle) {
+        mTitle.style.cursor = "default";
+        var mClicks = 0, mTimer = null;
+        mTitle.addEventListener("click", function () {
+          mClicks += 1;
+          window.clearTimeout(mTimer);
+          mTimer = window.setTimeout(function () { mClicks = 0; }, 2500);
+          if (mClicks >= 5) {
+            mClicks = 0;
+            adminRow.hidden = false;
+            if (adminInput) { adminInput.value = ""; adminInput.focus(); }
+          }
+        });
+      }
       panel.hidden = false;
+      panel.classList.add("in-modal");
+      modal.body.appendChild(panel);
+      return modal;
+    }
+
+    function afterClose() {
+      launcher.setAttribute("aria-expanded", "false");
+      if (timer) { clearInterval(timer); timer = null; }
+      markSeen(lastId);
+      window.setTimeout(function () { try { launcher.focus(); } catch (e) {} }, 60);
+    }
+
+    function open() {
+      var m = ensureModal();
+      if (m) m.open(); else panel.hidden = false;
       launcher.setAttribute("aria-expanded", "true");
       if (dot) dot.hidden = true;
       if (!loaded) loadAll();
       else if (lastId > seenId) markSeen(lastId);
       if (!timer) timer = setInterval(poll, 5000);
-      window.setTimeout(function () { input.focus(); }, 80);
+      window.setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) {} }, 160);
     }
 
     function close() {
-      launcher.setAttribute("aria-expanded", "false");
-      panel.classList.add("is-leaving");
-      if (timer) { clearInterval(timer); timer = null; }
-      markSeen(lastId);
-      window.setTimeout(function () {
-        panel.classList.remove("is-leaving");
-        panel.hidden = true;
-        launcher.focus();
-      }, 220);
+      if (modal) { modal.close(); return; }
+      afterClose();
+      panel.hidden = true;
     }
 
     launcher.addEventListener("click", function () {
-      if (panel.hidden) open(); else close();
+      if (modal ? modal.isOpen() : !panel.hidden) close(); else open();
     });
-    $("#chat-close").addEventListener("click", close);
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !panel.hidden) close();
-    });
+    var closeBtn = $("#chat-close");
+    if (closeBtn) closeBtn.addEventListener("click", close);
 
     document.querySelectorAll(".chat-kind").forEach(function (btn) {
       btn.addEventListener("click", function () {
