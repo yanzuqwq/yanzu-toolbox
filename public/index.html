@@ -4,15 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b0f14">
+  <script>
+    (() => {
+      const nativeMatchMedia = window.matchMedia.bind(window);
+      window.matchMedia = query => {
+        if (typeof query === 'string' && /prefers-reduced-motion/i.test(query)) {
+          return nativeMatchMedia(/prefers-reduced-motion\s*:\s*no-preference/i.test(query) ? 'all' : 'not all');
+        }
+        return nativeMatchMedia(query);
+      };
+    })();
+  </script>
   <title>彦祖工具箱</title>
   <link rel="icon" type="image/png" href="assets/arcs-favicon.png">
   <link rel="preload" as="image" href="assets/arcs-icon.webp">
-  <link rel="stylesheet" href="assets/hero-aero.css?v=2.0.4-download-20261218">
-  <link rel="stylesheet" href="assets/background-only.css?v=2.0.4-93">
+  <link rel="stylesheet" href="assets/hero-aero.css?v=2.0.4-fullmotion-20261219">
+  <link rel="stylesheet" href="assets/background-only.css?v=2.0.4-fullmotion-20261219">
 </head>
 <body>
   <div id="hero-aero"></div>
   <script src="assets/releases.js?v=2.0.4-marks1" defer></script>
-  <script type="module" src="assets/hero-aero.js?v=2.0.4-16wayfix-20261219"></script>
+  <script type="module" src="assets/hero-aero.js?v=2.0.4-fullmotion-20261219"></script>
 </body>
 </html>

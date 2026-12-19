@@ -210,25 +210,4 @@ html:not([data-page="entered"]) {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-brand,
-  .hero-screen[data-leaving="true"],
-  .site-pages[data-phase="leaving"] {
-    animation: none;
-  }
 
-  .hero-start > .glass-surface,
-  .hero-start::after {
-    animation: none;
-  }
-
-  .hero-tagline [aria-hidden="true"] {
-    filter: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  html {
-    scroll-behavior: auto;
-  }
-}
