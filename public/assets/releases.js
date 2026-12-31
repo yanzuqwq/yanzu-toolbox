@@ -17,17 +17,17 @@ window.RELEASES = {
   /* 最新版本信息（2.0.7 正式版 · 站内 exe 直链） */
   latest: "2.0.7",
   date: "2026-12-31",
-  size: "27.92 MB",
+  size: "27.94 MB",
   platform: "Windows 10 / 11 x64",
-  sha256: "FAAEF9A504FC9A2BD7978BA239470B43E68095E8588D2BAA579E18FAEB433749",
+  sha256: "1CE75404656432663F0F2FBFCB0092A5CBF7FB2FFFBC5C9B5162CE0D9123B634",
 
   /* 下载渠道：primary 为主按钮 */
   downloads: [
     {
       label: "彦祖工具箱2.0.7.exe",
       sub: "官方直链，单文件下载即用",
-      file: "2.0.7  27.92 MB",
-      url: "https://dl.yanzutoolbox.cn/yanzu-toolbox-2.0.7.exe?v=faaef9a504fc",
+      file: "2.0.7  27.94 MB",
+      url: "https://dl.yanzutoolbox.cn/yanzu-toolbox-2.0.7.exe?v=1ce754046564",
       primary: true
     }
   ],
