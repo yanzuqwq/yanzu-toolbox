@@ -14,20 +14,20 @@
 window.RELEASES = {
   name: "彦祖工具箱",
 
-  /* 最新版本信息（2.0.6 修复版 · 站内 exe 直链） */
-  latest: "2.0.6",
-  date: "2026-12-27",
-  size: "27.81 MB",
-  platform: "Windows 10 / 11 · x64",
-  sha256: "EAC23196FC801B4F90CC2AF8D31197FC780F681E7BF2F487FC6FAF1E4D66C642",
+  /* 最新版本信息（2.0.7 正式版 · 站内 exe 直链） */
+  latest: "2.0.7",
+  date: "2026-12-31",
+  size: "27.92 MB",
+  platform: "Windows 10 / 11 x64",
+  sha256: "FAAEF9A504FC9A2BD7978BA239470B43E68095E8588D2BAA579E18FAEB433749",
 
   /* 下载渠道：primary 为主按钮 */
   downloads: [
     {
-      label: "彦祖工具箱2.0.6.exe",
-      sub: "官方直链 · 单文件下载即用",
-      file: "2.0.6 · 27.81 MB",
-      url: "https://dl.yanzutoolbox.cn/yanzu-toolbox-2.0.6.exe?v=eac23196fc80",
+      label: "彦祖工具箱2.0.7.exe",
+      sub: "官方直链，单文件下载即用",
+      file: "2.0.7  27.92 MB",
+      url: "https://dl.yanzutoolbox.cn/yanzu-toolbox-2.0.7.exe?v=faaef9a504fc",
       primary: true
     }
   ],
@@ -35,9 +35,19 @@ window.RELEASES = {
   /* 更新日志（按项目 git 历史整理）：新的版本放最上面，一条一句话就够 */
   history: [
     {
+      version: "2.0.7",
+      date: "2026-12-31",
+      tag: "最新",
+      notes: [
+        "新增两套动态背景。深色主题下，蓝紫色光丝缓缓流动。浅色主题下，轻点背景即可泛起涟漪。",
+        "卡片、下拉菜单和弹窗统一采用分层毛玻璃，圆角边缘折射背景光，悬停高亮跟随指针移动。",
+        "在设置中可调节卡片透明度，并选择低、中、高三档背景质量，兼顾画面细节和运行流畅度。",
+        "「三角洲帧率优化」支持调整 NVIDIA 全局着色器缓存大小，也可单独清理缓存并准备完整预热。"
+      ]
+    },
+    {
       version: "2.0.6",
       date: "2026-12-27",
-      tag: "最新",
       notes: [
         "调度中心全面升级：支持 10 种调度模式和 3 种绑定方法，可分别配置分组策略、成员单独规则、全局默认选项与允许核心名单，覆盖 CPU、GPU、I/O、内存优先级、EcoQoS、计时器精度与调度池等选项。",
         "新增 Pro 模式系统隔离与动态净化：按普通负载、系统关键进程与允许核心名单细分 CPU 使用范围；目标进程退出或工具意外退出后自动恢复系统状态，避免限制残留。",
